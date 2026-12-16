@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đo Rf sắc ký bản mỏng</title>
+<meta name="description" content="Đo Rf sắc ký bản mỏng từ ảnh hoặc camera. Ảnh được xử lý ngay trên máy của bạn.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1d1e" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đo Rf">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='13' fill='%23101213'/%3E%3Cpath d='M18 50h28' stroke='%23ff5a36' stroke-width='4'/%3E%3Cellipse cx='32' cy='36' rx='9' ry='7' fill='%23ffe14d'/%3E%3Cellipse cx='32' cy='18' rx='7' ry='5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#15181a;--soft:#5b6266;--line:#dcdfe0;--fill:#eff1f1;--on:#fff;--sig:#c9330f;--stage:#101213;--peek:calc(92px + env(safe-area-inset-bottom));
+--num:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#1b1d1e;--ink:#eef0f0;--soft:#a3abae;--line:#34393b;--fill:#272b2d;--on:#15181a;--sig:#ff7a59}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 372px;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button.main{background:var(--ink);color:var(--on);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--on);border-color:var(--ink)}
+@media(hover:hover){button:hover{background:var(--fill)}button.main:hover{background:var(--ink);opacity:.88}}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.ic,.s,#sub,#nav,#scrim{display:none}
+
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line)}
+header h1{font:600 20px/1.2 var(--num);margin:0 auto 0 0}
+
+main{background:var(--stage);color:#eef0f0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+#view{position:relative;flex:1;min-height:0}
+#cv:focus-visible{outline:1px solid #6b7478;outline-offset:-1px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+main button,main select{background:#1d2122;border:1px solid #3b4244;color:#eef0f0}
+main button[aria-pressed=true],main button.on,main button.main{background:#eef0f0;color:#15181a;border-color:#eef0f0}
+@media(hover:hover){main button:hover{background:#2b3032}main button[aria-pressed=true]:hover,main button.on:hover,main button.main:hover{background:#fff}}
+#bar{display:flex;gap:6px;padding:10px 12px;flex-wrap:wrap;align-items:center;border-bottom:1px solid #2a2f31}
+#bar>span{display:contents}
+#bar .gap{flex:1}.zoom{display:inline-flex;gap:6px}.hide{min-width:104px}
+#dev{min-height:40px;border-radius:6px;padding:0 8px;max-width:220px}
+#bFit2{position:absolute;right:12px;bottom:12px}
+#msg{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:min(560px,92%);background:#eef0f0;color:#15181a;padding:9px 14px;border-radius:6px;font-size:15px;text-align:center;pointer-events:none}
+#msg.busy::before{content:"";display:inline-block;width:14px;height:14px;margin-right:9px;vertical-align:-2px;border:2px solid #15181a;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+#empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#empty p{margin:0;max-width:44ch;color:#b6bdc0}#empty h2{margin:0;font:600 28px/1.15 var(--num)}
+#empty div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+main.drop{outline:3px dashed #ff7a59;outline-offset:-10px}
+#film{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid #2a2f31}
+#film button{flex:none;width:52px;height:72px;min-height:0;padding:0;overflow:hidden;border:2px solid transparent;background:#1d2122}
+#film button[aria-current=true]{border-color:#ff7a59}
+#film canvas{width:100%;height:100%;object-fit:cover;display:block}
+
+aside{border-left:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+#read{flex:none;padding:16px 20px 14px;border-bottom:1px solid var(--line);background:var(--bg)}
+#who{color:var(--soft)}
+#rf{font:600 84px/.95 var(--num);font-variant-numeric:tabular-nums;margin:2px 0 8px;letter-spacing:-.01em}
+#rf small{font-size:30px;font-weight:400;color:var(--soft);margin-right:10px;letter-spacing:0}
+#read dl{display:grid;grid-template-columns:1fr auto;gap:3px 16px;margin:0;font-size:15px}
+#read dt{color:var(--soft)}#read dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#list{flex:1;overflow:auto;padding:6px 20px 12px}
+#rfv.no{color:var(--line)}
+#list .lane{display:flex;align-items:baseline;gap:8px;padding:12px 0 4px;border-bottom:1px solid var(--line)}
+#list .lane input{flex:1;border:0;background:none;font-weight:600;padding:2px 4px;margin-left:-4px;border-radius:4px}
+#list .lane input:hover{background:var(--fill)}#list .lane span{color:var(--soft);font-size:14px}
+.spot{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;min-height:38px;border:0;border-radius:4px;padding:0 8px;margin:1px -8px;width:calc(100% + 16px);text-align:left}
+.spot i{width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 1px #0004}
+.spot b{font:600 19px/1 var(--num);font-variant-numeric:tabular-nums}
+.spot span{color:var(--soft);font-size:15px}
+.spot[aria-pressed=true] span{color:inherit}
+.spot em{font-style:normal;font-size:13px;background:#ffe14d;color:#15181a;border-radius:3px;padding:1px 6px;margin-left:8px}
+#key{position:sticky;top:-6px;z-index:1;background:var(--bg);display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);padding:8px 0 2px}#key i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:3px solid #fff;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009}#key i.me{border-color:#ffe14d}
+#set{flex:none;border-top:1px solid var(--line);padding:14px 20px 16px;display:grid;gap:12px}
+#set label{display:flex;align-items:center;gap:10px}#set label>span:first-child{flex:1}
+#set input[type=range]{width:150px;accent-color:var(--ink)}#set input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+#set input[type=number]{width:84px;min-height:38px;border:1px solid var(--line);border-radius:6px;background:none;padding:0 8px;text-align:right}
+#out{display:grid;grid-template-columns:1fr 1fr;gap:8px}#out button:first-child{grid-column:1/-1}
+
+/* màn thấp: laptop nhỏ, màn 7 inch, điện thoại xoay ngang */
+@media(max-height:760px) and (min-width:601px){aside{overflow:auto}#read{position:sticky;top:0;z-index:2}#list{overflow:visible;flex:none}#key{position:static}.spot{scroll-margin:210px 0 10px}}
+@media(max-height:640px) and (min-width:601px){#rf{font-size:60px}header{padding:6px 12px}#bar{padding:6px 10px}body{grid-template-columns:minmax(0,1fr) 330px}}
+@media(max-height:500px) and (min-width:601px){
+  body{grid-template-columns:minmax(0,1fr) 264px;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  header{padding:4px 12px}header h1{font-size:16px}header button{min-height:36px}
+  #bar{flex-wrap:nowrap;padding:4px 8px;gap:4px;overflow-x:auto}#bar button{flex:none;min-width:44px;min-height:40px;padding:0 10px}#bar .ic{display:block;width:22px;height:22px}#bar .ic~.l,#bar .ic~.s{display:none}#bar .zoom{display:none}.hide{min-width:44px}
+  #read{padding:8px 14px}#rf{font-size:48px;margin:0 0 4px}#rf small{font-size:20px}#read dl{font-size:14px}.spot{min-height:44px;scroll-margin:150px 0 10px}#list,#set{padding-left:14px;padding-right:14px}
+  #film{position:absolute;left:0;bottom:0;border:0;padding:6px;flex-direction:column;max-height:60%;overflow:auto}#film button{width:36px;height:48px}
+}
+
+/* điện thoại cầm dọc và máy tính bảng dọc: công cụ ở dưới, kết quả là tấm kéo lên */
+@media(max-width:600px),(max-width:1024px) and (orientation:portrait){
+  body{display:flex;flex-direction:column;overscroll-behavior:none;position:fixed;inset:0;height:auto}
+  header{flex:none;padding:calc(6px + env(safe-area-inset-top)) 12px 6px}header h1{font-size:18px}header button{min-height:44px}
+  main{flex:1;min-height:0;margin-bottom:var(--peek)}
+  #view{order:1}#film{order:2;padding:6px 10px}#film button{width:40px;height:54px}
+  #bar{order:3;flex-wrap:nowrap;gap:2px;padding:5px 4px;border:0;border-top:1px solid #2a2f31}
+  #bar .gap,#bar .zoom,#bar .l{display:none}
+  #bar button{flex:1 1 0;min-height:54px;padding:4px 0;border:0;border-radius:8px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;line-height:1.15;letter-spacing:-.01em}
+  #bar .ic{display:block;width:23px;height:23px}#bar .s{display:block}.hide{min-width:0}
+  #bar button[aria-pressed=true],#bar button.on{background:#eef0f0;color:#15181a}
+  #bar button.main{background:#ff5a36;color:#15181a;font-weight:600}
+  #dev{position:absolute;left:10px;top:10px;z-index:1;max-width:60%;min-height:44px}
+  #msg{top:10px;bottom:auto;max-width:94%}
+  #empty h2{font-size:26px}#empty div{flex-direction:column;width:min(300px,78vw)}#empty button{min-height:52px;font-size:17px}
+  .d{display:none}
+  aside{position:fixed;left:0;right:0;bottom:0;z-index:5;height:82vh;height:82dvh;border:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 28px #0005;transform:translateY(calc(100% - var(--peek)));transition:transform .26s cubic-bezier(.2,.8,.3,1);padding-bottom:env(safe-area-inset-bottom);overscroll-behavior:contain}
+  .open aside{transform:none;overflow:auto}
+  aside.grab{transition:none}
+  #scrim{display:block;position:fixed;inset:0;z-index:4;background:#0008;opacity:0;pointer-events:none;transition:opacity .2s}.open #scrim{opacity:1;pointer-events:auto}
+  #read{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:18px 12px 10px 16px;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;border-radius:16px 16px 0 0}
+  #read::before{content:"";position:absolute;top:7px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+  #rf{grid-row:1/3;font-size:50px;line-height:1;margin:0;min-width:2.1em}#rf small{display:none}#read.none #rf{display:none}#rfv.neg{font-size:38px}#read.none #who,#read.none #sub{grid-column:1/3}
+  #who{color:var(--ink);font-weight:600;align-self:end;line-height:1.25}#sub{display:block;grid-column:2;align-self:start;color:var(--soft);font-size:14px;line-height:1.3}
+  #nav{display:flex;gap:6px;grid-column:3;grid-row:1/3}#nav button{width:46px;min-height:48px;padding:0;display:grid;place-content:center}#nav svg{width:22px;height:22px}
+  #read dl{grid-column:1/-1;margin-top:14px;font-size:16px;gap:6px 16px}
+  body:not(.open) #read{border-color:transparent}body:not(.open) #read dl,body:not(.open) #list,body:not(.open) #set{visibility:hidden}
+  #list{overflow:visible;flex:none;padding:0 16px 8px}#key{position:static}.spot{min-height:48px;scroll-margin:120px 0}.spot b{font-size:21px}.spot span{font-size:16px}#list .lane input{min-height:44px;font-size:16px}
+  #set{padding:16px;gap:16px}#set input[type=range]{width:170px;height:32px}#set input[type=checkbox]{width:26px;height:26px}#set input[type=number]{min-height:46px;width:96px}#out button{min-height:50px}
+}
+@media(min-width:700px) and (max-width:1024px) and (orientation:portrait){#bar button{font-size:15px;min-height:62px}#film button{width:52px;height:72px}aside{height:64dvh}}
+@media(max-width:379px){#bar button{font-size:12px}header h1 span{display:none}#rf{font-size:44px}#nav button{width:42px}}
+@media(max-width:430px){header h1{font-size:17px}header{gap:6px}header button{padding:0 11px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-height:500px) and (min-width:601px){#out{grid-template-columns:1fr}}
+@media(max-width:345px){#sub{display:none!important}#rf{font-size:40px;grid-column:1}#who{grid-column:2;grid-row:1/3;align-self:center}#read{column-gap:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Đo Rf <span>sắc ký bản mỏng</span></h1>
+  <button id="bOpen">Mở ảnh</button>
+  <button id="bCam">Camera</button>
+  <input id="file" type="file" accept="image/*" multiple hidden>
+</header>
+
+<main id="main">
+  <div id="bar" hidden>
+    <span id="tEdit">
+      <button id="mAdd" aria-pressed="false" title="Kéo một hình bầu dục quanh vết (A)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10.5" cy="12.500" rx="7.5" ry="6"/><path d="M19 3.500v6M16 6.500h6"/></svg><span class="l">Thêm vùng</span><span class="s">Thêm</span></button>
+      <button id="mPen" aria-pressed="false" title="Khoanh tự do quanh vết (B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.5 6.2l3.3 3.3"/></svg><span class="l">Bút vẽ</span><span class="s">Bút vẽ</span></button>
+      <button id="mMerge" aria-pressed="false" title="Chọn một vùng, bấm nút này, rồi bấm vùng thứ hai (G)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="12" r="5.6"/><circle cx="15.4" cy="12" r="5.6"/></svg><span class="l">Gộp</span><span class="s">Gộp</span></button>
+      <button id="bDel" title="Phím Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.3h5v2.2M6.5 6.5l.9 13.2h9.2l.9-13.2M10.3 10.4v5.4M13.7 10.4v5.4"/></svg><span class="l">Xoá vùng</span><span class="s">Xoá</span></button>
+      <button id="bUndo" title="Ctrl+Z"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.2a5.3 5.3 0 0 1 0 10.6H9"/></svg><span class="l">Hoàn tác</span><span class="s">Hoàn tác</span></button>
+      <button id="bCrop" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.5v15h15M2.5 6.5h15v15"/></svg><span class="l">Cắt bản</span><span class="s">Cắt</span></button>
+      <span class="gap"></span>
+      <button id="bHide" class="hide" title="Phím H"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="l">Ẩn vùng</span><span class="s">Ẩn</span></button>
+      <span class="zoom"><button id="bOut" aria-label="Thu nhỏ">−</button><button id="bFit">Vừa khung</button><button id="bIn" aria-label="Phóng to">+</button></span>
+    </span>
+    <span id="tCrop" hidden>
+      <button id="cNo" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="l">Huỷ</span><span class="s">Huỷ</span></button><button id="cAuto" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="2.6"/></svg><span class="l">Tự dò góc</span><span class="s">Tự dò</span></button><button id="cFull" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/></svg><span class="l">Lấy cả ảnh</span><span class="s">Cả ảnh</span></button><button id="cRot" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3v4.4h-4.4"/></svg><span class="l">Xoay 90°</span><span class="s">Xoay</span></button>
+      <span class="gap"></span><button id="cOk" class="main"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg><span class="l">Xong</span><span class="s">Xong</span></button>
+    </span>
+    <span id="tLive" hidden>
+      <select id="dev" aria-label="Chọn camera" hidden></select>
+      <button id="lStop" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg><span class="l">Tắt camera</span><span class="s">Tắt</span></button><button id="lRot" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.8 3v4.4h-4.4"/></svg><span class="l">Xoay 90°</span><span class="s">Xoay</span></button><span class="gap"></span><button id="lHide" class="hide" title="Phím H"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="l">Ẩn vùng</span><span class="s">Ẩn</span></button><button id="lShot" class="main"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6" fill="currentColor"/></svg><span class="l">Chụp và đo</span><span class="s">Chụp và đo</span></button>
+    </span>
+  </div>
+  <div id="view">
+    <canvas id="cv" tabindex="0" aria-label="Ảnh bản mỏng. Bấm vào một vùng để xem Rf"></canvas>
+    <button id="bFit2" hidden>Vừa khung</button>
+    <div id="empty">
+      <h2>Mở ảnh bản mỏng để đo</h2>
+      <p>App tự nắn thẳng bản, tìm hai vạch chì, khoanh các vùng và lấy tâm từng vùng để tính Rf.</p>
+      <div><button class="main" id="eOpen">Mở ảnh</button><button id="eCam">Chụp bằng camera</button></div>
+      <p>Ảnh được xử lý ngay trên máy của bạn, không gửi đi đâu.<span class="d"> Có thể kéo thả nhiều ảnh vào đây.</span></p>
+    </div>
+    <div id="msg" role="status" hidden></div>
+  </div>
+  <div id="film" hidden></div>
+</main>
+
+<div id="scrim"></div>
+<aside id="side">
+  <section id="read" aria-live="polite">
+    <div id="who">Chưa chọn vùng</div>
+    <div id="rf"><small>Rf</small><span id="rfv">–</span></div>
+    <div id="sub"></div>
+    <div id="nav"><button id="nPrev" aria-label="Vùng trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nNext" aria-label="Vùng sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <dl id="dl"></dl>
+  </section>
+  <section id="list"></section>
+  <section id="set">
+    <label><span>Độ nhạy</span><input id="sens" type="range" min="0" max="100" step="5" value="50"></label>
+    <label><span>Hiện Rf của mọi vùng</span><input id="all" type="checkbox"></label>
+    <label><span>Chiều cao bản (mm)</span><input id="mm" title="Nhập để đổi khoảng cách từ px ra mm" type="number" min="1" max="400" step="1" inputmode="decimal"></label>
+    <div id="out"><button id="xCsv" class="main">Lưu bảng CSV</button><button id="xCopy">Chép bảng</button><button id="xPng">Lưu ảnh kết quả</button></div>
+  </section>
+</aside>
+<script id="core">
+/* Lõi phân tích bản mỏng TLC. Không phụ thuộc thư viện ngoài.
+   Ảnh vào: {data: RGBA, w, h}. Toạ độ ra: pixel của ảnh đã nắn phẳng. */
+const TLC = (() => {
+  'use strict';
+
+  /* ---------- màu ---------- */
+  const LIN = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const c = i / 255; LIN[i] = c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  const CB = new Float32Array(4097);
+  for (let i = 0; i <= 4096; i++) { const t = i / 4096; CB[i] = t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+  const f = t => CB[t >= 1 ? 4096 : (t * 4096) | 0];
+  function toLab(img) {
+    const n = img.w * img.h, d = img.data, L = new Float32Array(n), a = new Float32Array(n), b = new Float32Array(n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) {
+      const r = LIN[d[p]], g = LIN[d[p + 1]], bl = LIN[d[p + 2]];
+      const x = f((0.4124 * r + 0.3576 * g + 0.1805 * bl) / 0.9505), y = f(0.2126 * r + 0.7152 * g + 0.0722 * bl), z = f((0.0193 * r + 0.1192 * g + 0.9505 * bl) / 1.089);
+      L[i] = 116 * y - 16; a[i] = 500 * (x - y); b[i] = 200 * (y - z);
+    }
+    return { L, a, b };
+  }
+
+  /* ---------- tiện ích ---------- */
+  function boxPass(src, dst, w, h, r) { // ngang rồi chuyển vị
+    const k = 1 / (2 * r + 1);
+    for (let y = 0; y < h; y++) {
+      const o = y * w; let s = src[o] * r;
+      for (let x = 0; x < r; x++) s += src[o + Math.min(x, w - 1)];
+      for (let x = 0; x < w; x++) {
+        s += src[o + Math.min(x + r, w - 1)];
+        dst[x * h + y] = s * k;
+        s -= src[o + Math.max(x - r, 0)];
+      }
+    }
+  }
+  function blur(src, w, h, sigma) {
+    if (sigma < 0.4) return Float32Array.from(src);
+    const r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2));
+    let A = Float32Array.from(src), B = new Float32Array(w * h);
+    for (let i = 0; i < 3; i++) { boxPass(A, B, w, h, r); boxPass(B, A, h, w, r); }
+    return A;
+  }
+  const quant = (arr, q) => { const s = Float32Array.from(arr).sort(); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : 0; };
+  const yAt = (ln, x, w) => ln.l + (ln.r - ln.l) * x / (w - 1);
+
+  function resize(img, W, H) { // trung bình vùng khi thu nhỏ
+    const { w, h, data } = img, out = new Uint8ClampedArray(W * H * 4), sx = w / W, sy = h / H;
+    for (let y = 0; y < H; y++) {
+      const y0 = Math.floor(y * sy), y1 = Math.max(y0 + 1, Math.min(h, Math.floor((y + 1) * sy)));
+      for (let x = 0; x < W; x++) {
+        const x0 = Math.floor(x * sx), x1 = Math.max(x0 + 1, Math.min(w, Math.floor((x + 1) * sx)));
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const p = (j * w + i) * 4; r += data[p]; g += data[p + 1]; b += data[p + 2]; n++; }
+        const q = (y * W + x) * 4; out[q] = r / n; out[q + 1] = g / n; out[q + 2] = b / n; out[q + 3] = 255;
+      }
+    }
+    return { data: out, w: W, h: H };
+  }
+
+  /* ---------- nắn phẳng theo 4 góc ---------- */
+  function solve(A, b) {
+    const n = b.length;
+    for (let i = 0; i < n; i++) {
+      let p = i; for (let j = i + 1; j < n; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j;
+      [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+      const d = A[i][i] || 1e-12;
+      for (let j = i + 1; j < n; j++) { const m = A[j][i] / d; if (!m) continue; for (let k = i; k < n; k++) A[j][k] -= m * A[i][k]; b[j] -= m * b[i]; }
+    }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let k = i + 1; k < n; k++) s -= A[i][k] * x[k]; x[i] = s / (A[i][i] || 1e-12); }
+    return x;
+  }
+  // ma trận đưa điểm trên bản (W x H) về ảnh có 4 góc c
+  function quad(c, W, H) { const d = [[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]], A = [], B = []; for (let i = 0; i < 4; i++) { const [u, v] = d[i], [x, y] = c[i]; A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); B.push(x); A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); B.push(y); } return solve(A, B); }
+  // c: [trên-trái, trên-phải, dưới-phải, dưới-trái]
+  function warp(img, c, maxH) {
+    const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    let W = (dist(c[0], c[1]) + dist(c[3], c[2])) / 2, H = (dist(c[0], c[3]) + dist(c[1], c[2])) / 2;
+    const s = Math.min(1, maxH / H, maxH * 1.4 / W); W = Math.max(40, Math.round(W * s)); H = Math.max(40, Math.round(H * s));
+    const dst = [[0, 0], [W - 1, 0], [W - 1, H - 1], [0, H - 1]], A = [], B = [];
+    for (let i = 0; i < 4; i++) {
+      const [u, v] = dst[i], [x, y] = c[i];
+      A.push([u, v, 1, 0, 0, 0, -u * x, -v * x]); B.push(x);
+      A.push([0, 0, 0, u, v, 1, -u * y, -v * y]); B.push(y);
+    }
+    const m = solve(A, B), { w, h, data } = img, out = new Uint8ClampedArray(W * H * 4);
+    const ss = s < 0.55 ? 2 : 1; // lấy mẫu 2×2 khi thu nhỏ nhiều
+    for (let v = 0; v < H; v++) for (let u = 0; u < W; u++) {
+      let r = 0, g = 0, b = 0;
+      for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) {
+        const U = u + (ss > 1 ? (i - 0.5) * 0.5 : 0), V = v + (ss > 1 ? (j - 0.5) * 0.5 : 0);
+        const k = m[6] * U + m[7] * V + 1;
+        let x = (m[0] * U + m[1] * V + m[2]) / k, y = (m[3] * U + m[4] * V + m[5]) / k;
+        x = x < 0 ? 0 : x > w - 1.001 ? w - 1.001 : x; y = y < 0 ? 0 : y > h - 1.001 ? h - 1.001 : y;
+        const X = x | 0, Y = y | 0, fx = x - X, fy = y - Y, p = (Y * w + X) * 4, q = p + w * 4;
+        const a1 = (1 - fx) * (1 - fy), a2 = fx * (1 - fy), a3 = (1 - fx) * fy, a4 = fx * fy;
+        r += data[p] * a1 + data[p + 4] * a2 + data[q] * a3 + data[q + 4] * a4;
+        g += data[p + 1] * a1 + data[p + 5] * a2 + data[q + 1] * a3 + data[q + 5] * a4;
+        b += data[p + 2] * a1 + data[p + 6] * a2 + data[q + 2] * a3 + data[q + 6] * a4;
+      }
+      const o = (v * W + u) * 4, n = ss * ss; out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 255;
+    }
+    const map = (u, v) => { const k = m[6] * u + m[7] * v + 1; return [(m[0] * u + m[1] * v + m[2]) / k, (m[3] * u + m[4] * v + m[5]) / k]; };
+    return { data: out, w: W, h: H, map, m };
+  }
+
+  /* ---------- dò 4 góc bản mỏng trên nền tối ---------- */
+  function findPlate(img) {
+    const s = Math.min(1, 420 / Math.max(img.w, img.h)), w = Math.max(20, Math.round(img.w * s)), h = Math.max(20, Math.round(img.h * s));
+    const sm = resize(img, w, h), lab = toLab(sm), L = blur(lab.L, w, h, 1);
+    const mid = []; for (let y = (h * 0.3) | 0; y < h * 0.7; y++) for (let x = (w * 0.3) | 0; x < w * 0.7; x++) mid.push(L[y * w + x]);
+    const t = quant(mid, 0.4) * 0.6, out = new Uint8Array(w * h), st = [];
+    const push = i => { if (!out[i] && L[i] < t) { out[i] = 1; st.push(i); } };
+    for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+    while (st.length) { const i = st.pop(), x = i % w; if (x) push(i - 1); if (x < w - 1) push(i + 1); if (i >= w) push(i - w); if (i < w * (h - 1)) push(i + w); }
+    let inside = 0; for (let i = 0; i < w * h; i++) inside += !out[i];
+    const full = [[0, 0], [img.w - 1, 0], [img.w - 1, img.h - 1], [0, img.h - 1]];
+    if (inside < w * h * 0.04) return { corners: full, found: false };
+    // biên mỗi phía: đi từ mép vào tới khi gặp 3 pixel liên tiếp trong bản
+    const edge = (N, M, at) => { const r = []; for (let i = 0; i < N; i++) { let j = 0; while (j < M - 2 && (at(i, j) || at(i, j + 1) || at(i, j + 2))) j++; if (j < M - 2) r.push([i, j]); } return r; };
+    const eL = edge(h, w, (y, x) => out[y * w + x]), eR = edge(h, w, (y, x) => out[y * w + w - 1 - x]).map(([i, j]) => [i, w - 1 - j]);
+    const eT = edge(w, h, (x, y) => out[y * w + x]), eB = edge(w, h, (x, y) => out[(h - 1 - y) * w + x]).map(([i, j]) => [i, h - 1 - j]);
+    const fit = (pts, maxSlope) => { // đường thẳng có nhiều điểm ủng hộ nhất
+      if (pts.length < 8) return null;
+      const a0 = Math.floor(pts.length * 0.06), P = pts.slice(a0, pts.length - a0); let best = null;
+      for (let k = 0; k < 400; k++) {
+        const p = P[(k * 7919) % P.length], q = P[(k * 104729 + 13) % P.length]; if (Math.abs(p[0] - q[0]) < P.length * 0.25) continue;
+        const m = (q[1] - p[1]) / (q[0] - p[0]); if (Math.abs(m) > maxSlope) continue; const c = p[1] - m * p[0];
+        let n = 0; for (const z of P) if (Math.abs(z[1] - m * z[0] - c) < 1.3) n++;
+        if (!best || n > best.n) best = { m, c, n };
+      }
+      if (!best) return null;
+      let sx = 0, sy = 0, sxx = 0, sxy = 0, n = 0;
+      for (const z of P) if (Math.abs(z[1] - best.m * z[0] - best.c) < 1.6) { sx += z[0]; sy += z[1]; sxx += z[0] * z[0]; sxy += z[0] * z[1]; n++; }
+      const d = n * sxx - sx * sx; if (!d) return best; const m = (n * sxy - sx * sy) / d; return { m, c: (sy - m * sx) / n };
+    };
+    const l = fit(eL, 0.35), r = fit(eR, 0.35), tp = fit(eT, 0.35), bt = fit(eB, 0.35);
+    if (!l || !r || !tp || !bt) return { corners: full, found: false };
+    const X = (v, u) => { const x = (v.m * u.c + v.c) / (1 - v.m * u.m); return [x, u.m * x + u.c]; }; // v: x=m·y+c ; u: y=m·x+c
+    const pad = 1.2; // lùi vào trong một chút để bỏ viền tối
+    let c = [X(l, tp), X(r, tp), X(r, bt), X(l, bt)].map(([x, y], i) => [(x + (i === 0 || i === 3 ? pad : -pad) * (x > 1 && x < w - 2) + 0.5) / s, (y + (i < 2 ? pad : -pad) * (y > 1 && y < h - 2) + 0.5) / s]);
+    c = c.map(([x, y]) => [Math.max(0, Math.min(img.w - 1, x)), Math.max(0, Math.min(img.h - 1, y))]);
+    // mép sát khung ảnh thì kéo hẳn ra mép
+    const e = 2 / s; c = c.map(([x, y]) => [x < e ? 0 : x > img.w - 1 - e ? img.w - 1 : x, y < e ? 0 : y > img.h - 1 - e ? img.h - 1 : y]);
+    if (c[1][0] - c[0][0] < img.w * 0.1 || c[3][1] - c[0][1] < img.h * 0.15) return { corners: full, found: false };
+    return { corners: c, found: true };
+  }
+
+  /* ---------- dò hai vạch chì ---------- */
+  function findLines(L, w, h) {
+    const g = Math.max(3, Math.round(h * 0.0055)), nx = Math.min(180, w), xs = [];
+    for (let i = 0; i < nx; i++) xs.push(Math.round((0.04 + 0.92 * i / (nx - 1)) * (w - 1)));
+    const R = new Float32Array(nx * h), cap = 5;
+    for (let i = 0; i < nx; i++) for (let y = g + 2; y < h - g - 2; y++) {
+      const o = y * w + xs[i], at = k => (L[o + k * w - (xs[i] > 0)] + L[o + k * w] + L[o + k * w + (xs[i] < w - 1)]) / 3;
+      const c = (at(-1) + at(0) + at(1)) / 3, u = (at(-g) + at(-g - 1)) / 2, d = (at(g) + at(g + 1)) / 2;
+      const r = Math.min(u, d) - c; R[y * nx + i] = r <= 0 ? 0 : r >= cap ? 1 : r / cap;
+    }
+    const search = (a, b, prior, spread) => {
+      const maxT = Math.round(w * 0.07); let best = { s: 0, raw: 0 };
+      for (let y0 = Math.round(a * h); y0 < b * h; y0++) for (let t = -maxT; t <= maxT; t++) {
+        let s = 0, ok = 0;
+        for (let i = 0; i < nx; i++) { const y = Math.round(y0 + t * (i / (nx - 1) - 0.5)); if (y < 0 || y >= h) continue; const v = R[y * nx + i]; s += v; ok += v > 0.25; }
+        s = (s + ok) / (2 * nx); const z = (y0 / h - prior) / spread, sc = s * Math.exp(-0.5 * z * z);
+        if (sc > best.s) best = { s: sc, raw: s, y0, t };
+      }
+      if (!best.raw) return null;
+      const k = (x) => best.y0 + best.t * ((x / (w - 1) - 0.04) / 0.92 - 0.5);
+      return { l: k(0), r: k(w - 1), score: best.raw };
+    };
+    const o = search(0.6, 0.93, 0.80, 0.12), fr = search(0.03, 0.4, 0.13, 0.12), MIN = 0.3;
+    return {
+      origin: o && o.score > MIN ? { ...o, found: true } : { l: h * 0.8, r: h * 0.8, found: false, score: o ? o.score : 0 },
+      front: fr && fr.score > MIN ? { ...fr, found: true } : { l: h * 0.12, r: h * 0.12, found: false, score: fr ? fr.score : 0 }
+    };
+  }
+
+  /* ---------- nền: mặt đa thức bậc 2, khớp bền vững từ màu phổ biến nhất ---------- */
+  function background(lab, w, h, inside, seed) {
+    const step = Math.max(2, Math.round(Math.sqrt(w * h / 9000))), P = [];
+    for (let y = step >> 1; y < h; y += step) for (let x = step >> 1; x < w; x += step) if (inside(x, y)) P.push(y * w + x);
+    // màu phổ biến nhất (mode) trong không gian a,b,L
+    const H = new Map(), q = 5; let Q = P.filter(i => seed(i % w, (i / w) | 0)); if (Q.length < 60) Q = P; for (const i of Q) { const k = Math.round(lab.L[i] / q) + ',' + Math.round(lab.a[i] / q) + ',' + Math.round(lab.b[i] / q); H.set(k, (H.get(k) || 0) + 1); }
+    let bk = [0, 0, 0], bn = -1;
+    for (const k of H.keys()) { const [l, a, b] = k.split(',').map(Number); let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let m = -1; m < 2; m++) n += H.get((l + i) + ',' + (a + j) + ',' + (b + m)) || 0; if (n > bn) { bn = n; bk = [l * q, a * q, b * q]; } }
+    const basis = (x, y) => { const u = 2 * x / w - 1, v = 2 * y / h - 1; return [1, u, v, u * u, u * v, v * v]; };
+    const B = P.map(i => basis(i % w, (i / w) | 0)), ch = [lab.L, lab.a, lab.b];
+    let co = bk.map(v => [v, 0, 0, 0, 0, 0]);
+    const ev = (c, b) => c[0] + c[1] * b[1] + c[2] * b[2] + c[3] * b[3] + c[4] * b[4] + c[5] * b[5];
+    let tol = 16, dir = [0, 0, 0];
+    for (let it = 0; it < 14; it++) {
+      const A = Array.from({ length: 6 }, () => new Float64Array(6)), R = [0, 1, 2].map(() => new Float64Array(6)); let sw = 0; const nv = [0, 0, 0];
+      for (let k = 0; k < P.length; k++) {
+        const b = B[k], i = P[k], r0 = ch[0][i] - ev(co[0], b), r1 = ch[1][i] - ev(co[1], b), r2 = ch[2][i] - ev(co[2], b), d = Math.hypot(r0, r1, r2);
+        if (d > 5) { nv[0] += r0 / d; nv[1] += r1 / d; nv[2] += r2 / d; }
+        if (d > tol) continue;
+        // lệch về phía màu của vết thì tin ít hơn: nền là đường bao, không phải trung bình
+        const z = 1 - (d / tol) ** 2, wt = z * z * (r0 * dir[0] + r1 * dir[1] + r2 * dir[2] > 0.8 ? 0.12 : 1); sw += wt;
+        for (let r = 0; r < 6; r++) { for (let c = 0; c < 6; c++) A[r][c] += wt * b[r] * b[c]; for (let c = 0; c < 3; c++) R[c][r] += wt * b[r] * ch[c][i]; }
+      }
+      for (let r = 1; r < 6; r++) A[r][r] += sw * (r > 2 ? 0.05 : 0.006) + 1e-6; A[0][0] += 1e-6; // kìm hệ số bậc cao
+      co = R.map(r => solve(A.map(v => Array.from(v)), Array.from(r)));
+      tol = Math.max(7, tol * 0.93); const q0 = Math.hypot(...nv); if (it > 0 && q0 > P.length * 0.02) dir = nv.map(v => v / q0);
+    }
+    return { co, ev, basis };
+  }
+
+  /* ---------- phân tích chính ---------- */
+  function prepare(img) {
+    const { w, h } = img, lab = toLab(img);
+    return { w, h, lab, lines: findLines(blur(lab.L, w, h, 0.5), w, h) };
+  }
+
+  // lấp "lỗ" mức xám nằm trọn trong một vòng sáng: vết bão hoà thường tối ở giữa
+  function fillRings(S, mask, w, h, maxA) {
+    const n = w * h, F = new Float32Array(n), done = new Uint8Array(n), NB = 1601, bk = Array.from({ length: NB }, () => []), key = v => Math.min(NB - 1, (v * 10) | 0);
+    for (let i = 0; i < n; i++) { const x = i % w; if (!mask[i]) { done[i] = 1; continue; } if (!x || x === w - 1 || i < w || i >= n - w || !mask[i - 1] || !mask[i + 1] || !mask[i - w] || !mask[i + w]) { done[i] = 1; F[i] = S[i]; bk[key(S[i])].push(i); } }
+    for (let k = 0; k < NB; k++) { const b = bk[k]; for (let q = 0; q < b.length; q++) { const i = b[q]; for (const d of [-1, 1, -w, w]) { const j = i + d; if (j < 0 || j >= n || done[j]) continue; done[j] = 1; F[j] = Math.max(S[j], F[i]); bk[Math.max(k, key(F[j]))].push(j); } } }
+    // chỉ giữ phần lấp nhỏ: khoảng trống giữa các làn không phải là lỗ
+    const fl = new Uint8Array(n), seen = new Uint8Array(n), holes = [];
+    for (let s = 0; s < n; s++) { if (!mask[s] || seen[s] || F[s] - S[s] < 1) continue; const st = [s], cc = []; seen[s] = 1; while (st.length) { const i = st.pop(); cc.push(i); for (const d of [-1, 1, -w, w]) { const j = i + d; if (j >= 0 && j < n && mask[j] && !seen[j] && F[j] - S[j] >= 1) { seen[j] = 1; st.push(j); } } } if (cc.length <= maxA) { for (const i of cc) { S[i] = F[i]; fl[i] = 1; } holes.push(cc); } }
+    return { fl, holes };
+  }
+  // tách hai vết nằm ngang cạnh nhau (hai làn dính nhau) tại chỗ eo
+  function splitCols(px, w, minW, minD) {
+    let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (const i of px) { const x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const W = x1 - x0 + 1; if (W < 1.6 * (y1 - y0 + 1) || W < 2 * minW) return [px];
+    const H = new Float32Array(W); for (const i of px) H[i % w - x0]++;
+    const G = blur(H, W, 1, Math.max(1, W * 0.02)), m = Math.round(minW * 0.8); let best = null;
+    for (let x = m; x < W - m; x++) { let a = 0, b = 0; for (let i = 0; i < x; i++) a = Math.max(a, G[i]); for (let i = x; i < W; i++) b = Math.max(b, G[i]); const lo = Math.min(a, b), r = G[x] / lo; if (!best || r < best.r) best = { r, x, d: lo - G[x] }; }
+    if (!best || !(best.r < 0.65 || (best.r < 0.87 && best.d >= minD))) return [px];
+    const L = [], Q = []; for (const i of px) (i % w - x0 < best.x ? L : Q).push(i);
+    return [...splitCols(L, w, minW, minD), ...splitCols(Q, w, minW, minD)];
+  }
+  // ngập từ đỉnh xuống; same(đỉnh thấp, yên) = true thì gộp hai đỉnh
+  function flood(M, idx, w, n, K, same) {
+    const hist = new Uint32Array(4098), key = v => Math.min(4096, (v * K) | 0), cnt = idx.length;
+    for (const i of idx) hist[key(M[i])]++;
+    for (let k = 4096, s = 0; k >= 0; k--) { const c = hist[k]; hist[k] = s; s += c; }
+    const ord = new Uint32Array(cnt); for (const i of idx) ord[hist[key(M[i])]++] = i;
+    const lb = new Int32Array(n).fill(-1), par = [], pk = [], sad = [], find = a => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; };
+    const nb = [-1, 1, -w, w, -w - 1, -w + 1, w - 1, w + 1];
+    for (let q = 0; q < cnt; q++) {
+      const i = ord[q], v = M[i], x = i % w; let best = -1;
+      for (const d of nb) {
+        const j = i + d; if (j < 0 || j >= n || Math.abs(j % w - x) > 1 || lb[j] < 0) continue;
+        const r = find(lb[j]); if (best < 0) { best = r; continue; } if (r === best) continue;
+        const lowR = pk[r] < pk[best] ? r : best, hiR = lowR === r ? best : r;
+        if (same(pk[lowR], v)) { par[lowR] = hiR; sad[hiR] = Math.max(sad[hiR], sad[lowR]); }
+        else { sad[lowR] = Math.max(sad[lowR], v); sad[hiR] = Math.max(sad[hiR], v); }
+        best = hiR;
+      }
+      if (best < 0) { best = par.length; par.push(best); pk.push(v); sad.push(0); }
+      lb[i] = best;
+    }
+    const bas = new Map(); for (let q = 0; q < cnt; q++) { const i = ord[q], r = find(lb[i]); let a = bas.get(r); if (!a) bas.set(r, a = []); a.push(i); }
+    return { bas, pk, sad };
+  }
+  // tách vùng ở chỗ thắt cổ chai, theo bản đồ khoảng cách tới biên
+  function neck(px, w, n, minA) {
+    const D = new Float32Array(n), s = px.slice().sort((a, b) => a - b), inS = new Uint8Array(n); for (const i of s) inS[i] = 1;
+    const at = j => j >= 0 && j < n && inS[j] ? D[j] : 0;
+    for (const i of s) { const x = i % w; D[i] = Math.min(x ? at(i - 1) : 0, at(i - w)) + 1; D[i] = Math.min(D[i], (x ? at(i - w - 1) : 0) + 1.414, (x < w - 1 ? at(i - w + 1) : 0) + 1.414); }
+    for (let q = s.length - 1; q >= 0; q--) { const i = s[q], x = i % w; D[i] = Math.min(D[i], (x < w - 1 ? at(i + 1) : 0) + 1, at(i + w) + 1, (x < w - 1 ? at(i + w + 1) : 0) + 1.414, (x ? at(i + w - 1) : 0) + 1.414); }
+    const { bas } = flood(D, s, w, n, 16, (p, v) => v > 0.74 * p || p < 3), parts = [...bas.values()].filter(a => a.length > minA);
+    return parts.length > 1 ? parts : [px];
+  }
+
+  // khoảng cách từ p tới bao lồi của các màu V (gốc 0 = nền): 0 nghĩa là chỉ là màu pha
+  function mixDist(p, V) {
+    const m = V.length, w = new Array(m).fill(0); let r = p.slice(); // Frank-Wolfe có bước chính xác, đủ nhanh và đủ đúng cho 2-4 đỉnh
+    for (let it = 0; it < 40; it++) { let bi = -1, bv = 0; for (let k = 0; k < m; k++) { const v = V[k], g = r[0] * v[0] + r[1] * v[1] + r[2] * v[2]; if (g > bv) { bv = g; bi = k; } } const x = [p[0] - r[0], p[1] - r[1], p[2] - r[2]], t = bi < 0 ? [0, 0, 0] : V[bi], d = [t[0] - x[0], t[1] - x[1], t[2] - x[2]], dd = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; if (dd < 1e-6) break; let a = (r[0] * d[0] + r[1] * d[1] + r[2] * d[2]) / dd; if (a <= 1e-4) break; if (a > 1) a = 1; r = [r[0] - a * d[0], r[1] - a * d[1], r[2] - a * d[2]]; }
+    return Math.hypot(r[0], r[1], r[2]);
+  }
+  /* ---------- dò vết: một vết phải khác màu so với cả bốn phía quanh nó ---------- */
+  function hullOf(pts) { const P = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = Q => { const s = []; for (const p of Q) { while (s.length > 1 && cr(s[s.length - 2], s[s.length - 1], p) <= 0) s.pop(); s.push(p); } s.pop(); return s; }; return half(P).concat(half(P.slice().reverse())); }
+  function hullArea(pts) { const H = hullOf(pts); let a = 0; for (let i = 0, j = H.length - 1; i < H.length; j = i++) a += H[j][0] * H[i][1] - H[i][0] * H[j][1]; return Math.abs(a) / 2 + 1; }
+  const PIX = r => { const k = r.mask, o = []; for (let y = 0; y < k.H; y++) for (let x = 0; x < k.W; x++) if (k.m[y * k.W + x]) o.push([x + k.ox, y + k.oy]); return o; };
+  function overlap(a, b) { const x0 = Math.max(a.x0, b.x0), x1 = Math.min(a.x1, b.x1), y0 = Math.max(a.y0, b.y0), y1 = Math.min(a.y1, b.y1); if (x0 > x1 || y0 > y1) return 0; let k = 0; const A = a.mask, B = b.mask; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (A.m[(y - A.oy) * A.W + x - A.ox] && B.m[(y - B.oy) * B.W + x - B.ox]) k++; return k; }
+
+  function blobs(C3, w, h, roi, opt, sg, n, S, extra, bgAt) {
+    const P = Object.assign({ tr: 2.0, minC: 4, sol: 0.72, smin: 4.5, alpha: 0.16, stack: 0.42, conv: 0.965, st: 6, tex: 3, trMax: 2 }, opt.P || {}), sens = opt.sens == null ? 50 : opt.sens, k50 = Math.pow(0.5, (sens - 50) / 30);
+    const top = new Int32Array(w), bot = new Int32Array(w); for (let x = 0; x < w; x++) { top[x] = Math.max(0, Math.ceil(roi.lo(x))); bot[x] = Math.floor(roi.hi(x)); }
+    // bảng tổng tích luỹ: lấy trung bình ô bất kỳ trong O(1). Kênh 3 là S, kênh 4 đếm điểm
+    const W1 = w + 1, I = [0, 1, 2, 3, 4].map(() => new Float64Array(W1 * (h + 1)));
+    for (let y = 0; y < h; y++) { let a = 0, b = 0, c = 0, s = 0, m = 0; for (let x = 0; x < w; x++) { const i = y * w + x, q = (y + 1) * W1 + x + 1, u = q - W1; if (x >= roi.x0 && x < roi.x1 && y >= top[x] && y <= bot[x]) { a += C3[0][i]; b += C3[1][i]; c += C3[2][i]; s += S[i]; m++; } I[0][q] = I[0][u] + a; I[1][q] = I[1][u] + b; I[2][q] = I[2][u] + c; I[3][q] = I[3][u] + s; I[4][q] = I[4][u] + m; } }
+    const box = (o, cx, cy, rx, ry) => {
+      let xa = Math.round(cx - rx), xb = Math.round(cx + rx) + 1, ya = Math.round(cy - ry), yb = Math.round(cy + ry) + 1; const A = (xb - xa) * (yb - ya);
+      if (xa < 0) xa = 0; if (ya < 0) ya = 0; if (xb > w) xb = w; if (yb > h) yb = h; if (xa >= xb || ya >= yb) return false;
+      const p = ya * W1, q = yb * W1, c = I[4][q + xb] - I[4][q + xa] - I[4][p + xb] + I[4][p + xa]; if (c < A * 0.4) return false;
+      for (let k = 0; k < 4; k++) { const J = I[k]; o[k] = (J[q + xb] - J[q + xa] - J[p + xb] + J[p + xa]) / c; } return true;
+    };
+    const c = [0, 0, 0, 0], s4 = [0, 1, 2, 3].map(() => [0, 0, 0, 0]), ok = [0, 0, 0, 0]; let mean = 0;
+    const probe = (x, y, rx, ry) => { // độ nổi = chênh lệch nhỏ nhất trong bốn phía, tính dọc theo hướng màu của vết
+      if (!box(c, x, y, rx * 0.6, ry * 0.6)) return -1;
+      ok[2] = box(s4[2], x, y - ry * 1.4, rx * 0.6, ry * 0.25); ok[3] = box(s4[3], x, y + ry * 1.4, rx * 0.6, ry * 0.25); ok[0] = box(s4[0], x - rx * 1.4, y, rx * 0.25, ry * 0.6); ok[1] = box(s4[1], x + rx * 1.4, y, rx * 0.25, ry * 0.6);
+      let a = 0, b = 0, d = 0, m = 0; for (let k = 0; k < 4; k++) if (ok[k]) { m++; a += c[0] - s4[k][0]; b += c[1] - s4[k][1]; d += c[2] - s4[k][2]; } if (m < 3) return -1;
+      const q = Math.hypot(a, b, d); mean = q / m; if (q < 1e-6) return -1; a /= q; b /= q; d /= q; let r = 1e9;
+      for (let k = 0; k < 4; k++) if (ok[k]) { const v = (c[0] - s4[k][0]) * a + (c[1] - s4[k][1]) * b + (c[2] - s4[k][2]) * d; if (v < r) r = v; } return r;
+    };
+    // độ nhám của bản: bản nứt, sần thì đòi vết phải nổi hơn
+    const tx = []; for (let y = Math.round(h * 0.15); y < h * 0.75; y += Math.round(9 * sg)) for (let x = roi.x0 + 8; x < roi.x1 - 8; x += Math.round(9 * sg)) if (S[y * w + x] < 12) { const r = probe(x, y, 14 * sg, 10 * sg); if (r > -1 || mean) tx.push(mean); }
+    const rough = tx.length > 30 ? quant(tx, 0.3) : 0.5, tr = Math.max(P.tr, Math.min(P.trMax, P.tex * rough)) * k50; if (typeof LOG !== 'undefined') globalThis.TR = [rough, tr, tx.length];
+
+    const RX = [13, 20, 30, 44, 62].map(v => v * sg), RY = [6, 8.5, 12, 17, 24, 34, 48, 66].map(v => v * sg), cand = [];
+    for (const ry of RY) for (const rx of RX) {
+      if (ry > rx * 2.6 || rx > ry * 6.5 || rx * 2 > w * 0.9) continue; const sx = Math.max(2, Math.round(rx * 0.2)), sy = Math.max(2, Math.round(ry * 0.22)), nx = Math.floor((roi.x1 - 1 - roi.x0) / sx) + 1, ny = Math.floor((h - 1) / sy) + 1, R = new Float32Array(nx * ny).fill(-1);
+      for (let j = 0; j < ny; j++) { const y = j * sy; for (let i = 0; i < nx; i++) { const x = roi.x0 + i * sx; if (y < top[x] + ry * 0.4 || y > bot[x] - ry * 0.2) continue; const r = probe(x, y, rx, ry); if (r >= tr && mean >= P.minC * k50) R[j * nx + i] = r; } }
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const r = R[j * nx + i]; if (r < 0) continue; let mx = true; for (let a = -2; a <= 2 && mx; a++) for (let b = -2; b <= 2; b++) { const X = i + b, Y = j + a; if ((a || b) && X >= 0 && X < nx && Y >= 0 && Y < ny) { const v = R[Y * nx + X]; if (v > r || (v === r && (a < 0 || (!a && b < 0)))) { mx = false; break; } } } if (mx) cand.push({ x: roi.x0 + i * sx, y: j * sy, rx, ry, r }); }
+    }
+    if (w < h * 0.36) for (const ry of RY.slice(0, 6)) { const x = w >> 1, rx = w * 0.42, sy = Math.max(2, Math.round(ry * 0.22)), V = []; for (let y = 0; y < h; y += sy) { let r = -1; if (y > top[x] + ry * 0.6 && y < bot[x] - ry && box(c, x, y, rx, ry * 0.6) && box(s4[2], x, y - ry * 1.4, rx, ry * 0.25) && box(s4[3], x, y + ry * 1.4, rx, ry * 0.25)) { const a = [0, 1, 2].map(k => 2 * c[k] - s4[2][k] - s4[3][k]), q = Math.hypot(...a) || 1; r = Math.min(...[2, 3].map(z => [0, 1, 2].reduce((t, k) => t + (c[k] - s4[z][k]) * a[k] / q, 0))); } V.push(r); } V.forEach((r, j) => { if (r > 9 && r >= Math.max(V[j - 1] || 0, V[j - 2] || 0) && r > Math.max(V[j + 1] || 0, V[j + 2] || 0)) cand.push({ x, y: j * sy, rx: w * 0.5, ry, r, full: true }); }); }
+    cand.sort((a, b) => b.r - a.r); const uniq = [], cell = new Map(); for (const t of cand) { if (uniq.length >= 400) break; const ck = Math.floor(t.x / w * Math.max(3, Math.round(w / h * 16))) * 100 + Math.floor(t.y / h * 16), cn = cell.get(ck) || 0; if (cn >= 7) continue; if (!uniq.some(u => Math.abs(u.x - t.x) < 0.3 * t.rx && Math.abs(u.y - t.y) < 0.3 * t.ry && Math.abs(Math.log(u.rx / t.rx)) < 0.5 && Math.abs(Math.log(u.ry / t.ry)) < 0.4)) { uniq.push(t); cell.set(ck, cn + 1); } }
+
+    // ứng viên -> vùng: điểm ảnh gần màu tâm hơn màu xung quanh ở cùng phía
+    const minA = Math.max(12, n * 0.0006 * Math.pow(2, (50 - sens) / 40));
+    function grow(t) {
+      if (t.full) { ok[0] = ok[1] = false; ok[2] = ok[3] = true; box(c, t.x, t.y, t.rx * 0.8, t.ry * 0.6); box(s4[2], t.x, t.y - t.ry * 1.4, t.rx * 0.8, t.ry * 0.25); box(s4[3], t.x, t.y + t.ry * 1.4, t.rx * 0.8, t.ry * 0.25); } else probe(t.x, t.y, t.rx, t.ry);
+      const C = c.slice(), B = s4.map((v, k) => ok[k] ? v.slice() : null), lx = Math.round(t.rx * 1.75), ly = Math.round(t.ry * 1.75), W = 2 * lx + 1, H = 2 * ly + 1, m = new Uint8Array(W * H), [e0, e1, e2, e3] = B;
+      for (let v = -ly; v <= ly; v++) { const Y = t.y + v; if (Y < 0 || Y >= h) continue; const Z = v / t.ry, z2 = Z < 0 ? Z * Z + 0.02 : 0.02, z3 = Z > 0 ? Z * Z + 0.02 : 0.02; for (let u = -lx; u <= lx; u++) {
+        const X = t.x + u; if (X < roi.x0 || X >= roi.x1 || Y < top[X] || Y > bot[X]) continue; const i = Y * w + X, U = u / t.rx, uu = U * U + 0.02; let s = 0, b0 = 0, b1 = 0, b2 = 0, z;
+        if (e0) { z = U < 0 ? uu : 0.02; s += z; b0 += z * e0[0]; b1 += z * e0[1]; b2 += z * e0[2]; } if (e1) { z = U > 0 ? uu : 0.02; s += z; b0 += z * e1[0]; b1 += z * e1[1]; b2 += z * e1[2]; } if (e2) { s += z2; b0 += z2 * e2[0]; b1 += z2 * e2[1]; b2 += z2 * e2[2]; } if (e3) { s += z3; b0 += z3 * e3[0]; b1 += z3 * e3[1]; b2 += z3 * e3[2]; } b0 /= s; b1 /= s; b2 /= s;
+        const d0 = C[0] - b0, d1 = C[1] - b1, d2 = C[2] - b2; if ((C3[0][i] - b0) * d0 + (C3[1][i] - b1) * d1 + (C3[2][i] - b2) * d2 > 0.5 * (d0 * d0 + d1 * d1 + d2 * d2)) m[(v + ly) * W + u + lx] = 1;
+      } }
+      let s0 = -1, bd = 1e9; for (let v = -Math.ceil(t.ry * 0.5); v <= t.ry * 0.5; v++) for (let u = -Math.ceil(t.rx * 0.5); u <= t.rx * 0.5; u++) { const i = (v + ly) * W + u + lx; if (m[i]) { const d = Math.hypot(u / t.rx, v / t.ry); if (d < bd) { bd = d; s0 = i; } } } if (s0 < 0) return null;
+      const st = stackOf(W * H + 4), px = []; let q = 0; st[q++] = s0; m[s0] = 2; while (q) { const i = st[--q], x = i % W; px.push((((i / W) | 0) - ly + t.y) * w + x - lx + t.x); if (x > 0 && m[i - 1] === 1) { m[i - 1] = 2; st[q++] = i - 1; } if (x < W - 1 && m[i + 1] === 1) { m[i + 1] = 2; st[q++] = i + 1; } if (i >= W && m[i - W] === 1) { m[i - W] = 2; st[q++] = i - W; } if (i < W * (H - 1) && m[i + W] === 1) { m[i + W] = 2; st[q++] = i + W; } }
+      return px.length < minA ? null : describe(null, finish(px, w, h, 0.1), t.r);
+    }
+    const tmp = [0, 0, 0, 0], sAt = (x, y, a, b) => box(tmp, x, y, a, b) ? tmp[3] : -1;
+    function describe(raw, f, r) {
+      if (!f || f.area < minA) return null; const bw = f.x1 - f.x0 + 1, bh = f.y1 - f.y0 + 1; let q = 0; const col = [0, 0, 0]; let e = 0; { const k = f.mask, A = C3[0], B = C3[1], D = C3[2]; for (let Y = 0; Y < k.H; Y++) for (let X = 0; X < k.W; X++) if (k.m[Y * k.W + X]) { const i = (Y + k.oy) * w + X + k.ox; if (i < 0 || i >= n) continue; q += S[i]; col[0] += A[i]; col[1] += B[i]; col[2] += D[i]; e++; } }
+      const sl = sAt(f.x0 - 4 * sg, f.cy, 3 * sg, bh * 0.2), sr = sAt(f.x1 + 4 * sg, f.cy, 3 * sg, bh * 0.2);
+      return { ...f, strength: r, bw, bh, S: q / e, col: col.map(v => v / e), side: Math.max(sl, sr), low: Math.min(sl < 0 ? 1e9 : sl, sr < 0 ? 1e9 : sr), up: sAt(f.cx, f.y0 - 5 * sg, bw * 0.2, 2.5 * sg), dn: sAt(f.cx, f.y1 + 5 * sg, bw * 0.2, 2.5 * sg), solid: Math.min(f.rawSolid || 1, f.area / hullArea(f.poly)) };
+    }
+    const part = (r, keep) => { const px = [], k = r.mask, o = [0, 0]; for (let Y = 0; Y < k.H; Y++) for (let X = 0; X < k.W; X++) if (k.m[Y * k.W + X]) { o[0] = X + k.ox; o[1] = Y + k.oy; if (keep(o)) px.push(o[1] * w + o[0]); } if (px.length < minA) return null; const f = finish(px, w, h); return describe(f, f, r.strength); };
+    let list = uniq.map(grow).filter(Boolean);
+
+    /* làn chạy: cụm các vết nổi hơn hai bên */
+    const de = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const LN = findLanes(list); for (const l of LN) l.streak = streakOf(l);
+    function findLanes(L) {
+      const inside = (p, q) => q !== p && q.area < 0.62 * p.area && q.strength > 0.15 * p.strength && q.cx > p.x0 && q.cx < p.x1 && q.cy > p.y0 && q.cy < p.y1;
+      const two = p => { const k = L.filter(q => inside(p, q) && q.bh > 0.4 * p.bh); return k.some(a => k.some(b => b.cx - a.cx > 0.42 * p.bw && Math.abs(a.cy - b.cy) < 0.5 * p.bh)); };
+      const A = L.filter(r => r.S > r.side + 1.5 && r.solid > 0.8 && r.bw < w * 0.6 && !(r.bw > 1.3 * r.bh && two(r))); if (!A.length) return [];
+      const s = A.map(r => r.bw).sort((a, b) => a - b), typ = s[Math.floor(s.length * 0.55)], H = new Float32Array(w);
+      for (const r of A) { const q = Math.min(15, r.strength) * Math.min(1, r.bw / typ), sd = Math.max(4, typ * 0.16); for (let x = Math.max(0, Math.floor(r.cx - 3 * sd)); x <= Math.min(w - 1, r.cx + 3 * sd); x++) H[x] += q * Math.exp(-0.5 * ((x - r.cx) / sd) ** 2); }
+      let mx = 0; for (const v of H) mx = Math.max(mx, v); const pk = []; for (let x = 1; x < w - 1; x++) if (H[x] > Math.max(4, mx * 0.012) && H[x] >= H[x - 1] && H[x] > H[x + 1]) pk.push({ x, v: H[x] });
+      pk.sort((a, b) => b.v - a.v); const out = []; for (const p of pk) if (out.every(q => Math.abs(q.x - p.x) > typ * 0.6)) out.push(p);
+      for (const l of out) { const m = A.filter(r => Math.abs(r.cx - l.x) < typ * 0.4).map(r => r.bw).sort((a, b) => a - b); l.w = Math.max(typ * 0.55, Math.min(typ * 1.5, m.length ? m[Math.floor(m.length * 0.6)] : typ)); }
+      return out.filter(l => !out.some(q => q !== l && Math.abs(q.x - l.x) < 0.82 * Math.max(q.w, typ) && l.v < 0.12 * q.v) && !(Math.min(l.x - roi.x0, roi.x1 - 1 - l.x) < 0.7 * typ && l.v < 0.2 * mx && l.w < 0.75 * typ)).sort((a, b) => a.x - b.x);
+    }
+    function streakOf(l) { // màu lặp lại ở nhiều đoạn rời nhau dọc làn là vệt kéo, không phải vết
+      const x = Math.max(roi.x0, Math.min(roi.x1 - 1, Math.round(l.x))), st = Math.max(2, Math.round(4 * sg)), A = []; for (let y = top[x] + 2; y < bot[x] - h * 0.07; y += st) { const o = [0, 0, 0, 0]; if (box(o, x, y, l.w * 0.18, st * 0.5)) A.push(o); }
+      let best = null; for (const a of A) { const k = A.reduce((t, b) => t + (de(a, b) < 7), 0); if (!best || k > best.k) best = { k, a }; } if (!best || best.k < A.length * 0.2 || best.a[3] < 8) return null;
+      let runs = 0, len = 0; for (const b of A) { if (de(best.a, b) < 9) len++; else { if (len >= 2) runs++; len = 0; } } if (len >= 2) runs++; return runs >= 2 ? best.a : null;
+    }
+    const lane = x => LN.length ? LN.reduce((b, q) => Math.abs(q.x - x) < Math.abs(b.x - x) ? q : b) : null;
+
+    // trong làn có vệt: tìm chỗ màu không nằm trên đường pha nền - vệt (vết tối trong vệt sáng lộ ra ở đây)
+    for (const l of LN) { if (!l.streak) continue; const xa = Math.max(roi.x0, Math.round(l.x - l.w * 0.6)), xb = Math.min(roi.x1 - 1, Math.round(l.x + l.w * 0.6)), W = xb - xa + 1, H = h, Q = new Float32Array(W * H); if (W < 6) continue;
+      for (let y = 0; y < H; y++) for (let x = xa; x <= xb; x++) { if (y < top[x] || y > bot[x]) continue; const b = bgAt(x, y), i = y * w + x, u0 = l.streak[0] - b[0], u1 = l.streak[1] - b[1], u2 = l.streak[2] - b[2], p0 = C3[0][i] - b[0], p1 = C3[1][i] - b[1], p2 = C3[2][i] - b[2]; let t = (p0 * u0 + p1 * u1 + p2 * u2) / (u0 * u0 + u1 * u1 + u2 * u2 + 1e-6); t = t < 0 ? 0 : t > 1 ? 1 : t; Q[y * W + x - xa] = Math.hypot(p0 - t * u0, p1 - t * u1, p2 - t * u2); }
+      const B = blur(Q, W, H, 2 * sg); for (const th of [3.5, 5, 7.5, 12]) { const m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = B[i] > th * k50 ? 1 : 0; const st = stackOf(W * H + 4); for (let s = 0; s < m.length; s++) { if (m[s] !== 1) continue; let t = 0; const px = []; st[t++] = s; m[s] = 2; while (t) { const i = st[--t], x = i % W; px.push(((i / W) | 0) * w + x + xa); if (x > 0 && m[i - 1] === 1) { m[i - 1] = 2; st[t++] = i - 1; } if (x < W - 1 && m[i + 1] === 1) { m[i + 1] = 2; st[t++] = i + 1; } if (i >= W && m[i - W] === 1) { m[i - W] = 2; st[t++] = i - W; } if (i < W * (H - 1) && m[i + W] === 1) { m[i + W] = 2; st[t++] = i + W; } } if (px.length < minA || px.length > l.w * l.w * 2.5) continue; const f = finish(px, w, h, 0.1), d = f && describe(null, f, 0); if (d) { let q = 0; for (const i of px) q += B[((i / w) | 0) * W + i % w - xa]; d.mixq = q / px.length; extra.push(d); } } } }
+    // đọc dọc giữa làn: chỗ màu lệch khỏi đường nối giữa màu phía trên và phía dưới (vết rất nhạt nằm trong vệt)
+    for (const l of LN) { const X = Math.round(Math.max(roi.x0, Math.min(roi.x1 - 1, l.x))), pr = []; for (let y = 0; y < h; y++) { const o = [0, 0, 0, 0]; pr.push(y >= top[X] && y <= bot[X] && box(o, X, y, l.w * 0.16, 2.5 * sg) ? o : null); }
+      for (const d of [26, 38, 54].map(v => Math.round(v * sg))) { const e = new Float32Array(h), dir = []; for (let y = d; y < h - d; y++) { const a = pr[y - d], b = pr[y + d], c = pr[y]; if (!a || !b || !c) continue; dir[y] = [0, 1, 2].map(k => c[k] - (a[k] + b[k]) / 2); e[y] = Math.hypot(...dir[y]); }
+        for (let y = d; y < h - d; y++) { if (e[y] < 2.8 || e[y] > 22) continue; let mx = true; for (let k = -Math.round(d * 0.6); k <= d * 0.6; k++) if (e[y + k] > e[y] || (e[y + k] === e[y] && k < 0)) { mx = false; break; } if (!mx) continue;
+          const a = pr[y - d], b = pr[y + d], g = dir[y], G = e[y] * e[y], xa = Math.max(roi.x0, Math.round(l.x - l.w * 0.5)), xb = Math.min(roi.x1 - 1, Math.round(l.x + l.w * 0.5)), W = xb - xa + 1, H = 2 * d + 1, Q = new Float32Array(W * H); if (W < 8) continue;
+          for (let v = 0; v < H; v++) { const Y = y - d + v, t = v / (2 * d); for (let x = xa; x <= xb; x++) { if (Y < top[x] || Y > bot[x]) continue; const i = Y * w + x; Q[v * W + x - xa] = ((C3[0][i] - a[0] * (1 - t) - b[0] * t) * g[0] + (C3[1][i] - a[1] * (1 - t) - b[1] * t) * g[1] + (C3[2][i] - a[2] * (1 - t) - b[2] * t) * g[2]) / G; } }
+          const B = blur(Q, W, H, 2.5 * sg), m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = B[i] > 0.5 ? 1 : 0; const s0 = d * W + Math.min(W - 1, Math.max(0, X - xa)); if (!m[s0]) continue; const st = stackOf(W * H + 4), px = []; let q = 0; st[q++] = s0; m[s0] = 2;
+          while (q) { const i = st[--q], x = i % W; px.push((((i / W) | 0) + y - d) * w + x + xa); if (x > 0 && m[i - 1] === 1) { m[i - 1] = 2; st[q++] = i - 1; } if (x < W - 1 && m[i + 1] === 1) { m[i + 1] = 2; st[q++] = i + 1; } if (i >= W && m[i - W] === 1) { m[i - W] = 2; st[q++] = i - W; } if (i < W * (H - 1) && m[i + W] === 1) { m[i + W] = 2; st[q++] = i + W; } }
+          if (px.length < minA) continue; const f = finish(px, w, h, 0.1), r = f && describe(null, f, 0); if (r) extra.push(r); } } }
+    // kho ứng viên: vùng gốc, vùng cắt theo làn, vùng tách ở chỗ eo, vùng từ cách ngập màu
+    const pool = list.slice(); for (const r of extra) { const d = r.strength === 0 && r.solid ? r : describe(null, r, 0); if (d) { const t = probe(Math.round(d.cx), Math.round(d.cy), Math.max(6, d.bw / 2), Math.max(4, d.bh / 2)); d.strength = Math.max(0, t); pool.push(d); } }
+    const typW = LN.length ? Math.min(...LN.map(l => l.w)) : w;
+    if (LN.length > 1) for (const r of pool.slice()) { if (r.bw < 1.25 * typW) continue; const c2 = LN.filter(l => l.x > r.x0 + 0.15 * l.w && l.x < r.x1 - 0.15 * l.w); if (c2.length < 2 || r.bw < 1.25 * c2[0].w) continue; c2.forEach((l, i) => { const q = part(r, ([x]) => (!i || x >= (c2[i - 1].x + l.x) / 2) && (i === c2.length - 1 || x < (c2[i + 1].x + l.x) / 2)); if (q) pool.push({ ...q, cutv: 1 }); }); }
+    const waist = r => {
+      const l = lane(r.cx), lw = l ? l.w : r.bw; if (r.bh < 1.1 * Math.min(r.bw, lw) || r.solid > 0.985) return []; const k = r.mask, A = [], B = []; for (let y = r.y0; y <= r.y1; y++) { let a = 1e9, b = -1; for (let x = 0; x < k.W; x++) if (k.m[(y - k.oy) * k.W + x]) { if (x < a) a = x; b = x; } A.push(a); B.push(b); }
+      const N = A.length, hull = (v, sgn) => { const s = []; for (let i = 0; i < N; i++) { while (s.length > 1) { const [p, q] = [s[s.length - 2], s[s.length - 1]]; if (sgn * ((v[q] - v[p]) * (i - p) - (v[i] - v[p]) * (q - p)) >= 0) s.pop(); else break; } s.push(i); } const o = []; for (let i = 1; i < s.length; i++) for (let y = s[i - 1]; y < s[i]; y++) o[y] = v[s[i - 1]] + (v[s[i]] - v[s[i - 1]]) * (y - s[i - 1]) / (s[i] - s[i - 1]); o[N - 1] = v[N - 1]; return o; };
+      const hl = hull(A, 1), hr = hull(B, -1); let best = null; for (let i = Math.round(N * 0.18); i < N * 0.82; i++) { const tot = A[i] - hl[i] + hr[i] - B[i]; if (tot > 0.07 * r.bw && (!best || tot > best.tot)) best = { i, tot }; }
+      if (!best) return []; const cut = r.y0 + best.i, u = part(r, ([, y]) => y <= cut), d = part(r, ([, y]) => y > cut); if (!u || !d || Math.min(u.area, d.area) < 0.15 * r.area) return []; u.cuth = d.cuth = best.tot / r.bw; return [u, d];
+    };
+    for (const r of pool.slice()) for (const a of waist(r)) { pool.push(a); for (const b of waist(a)) pool.push(b); }
+    // bỏ trùng
+    pool.sort((a, b) => b.strength - a.strength); const U = []; for (const r of pool) if (!U.some(q => Math.abs(q.cx - r.cx) < 4 * sg && Math.abs(q.cy - r.cy) < 4 * sg && Math.abs(q.area - r.area) < 0.15 * r.area)) U.push(r);
+    // đặc trưng của từng ứng viên
+    const typ = LN.length ? LN.map(l => l.w).sort((a, b) => a - b)[LN.length >> 1] : w * 0.2, span = h * 0.68; let rmax = 1; for (const r of U) rmax = Math.max(rmax, r.strength);
+    // màu ở tâm có pha được từ nền, vệt, và màu ngay trên, ngay dưới không
+    const mixTo = (r, l, c0) => { const b = bgAt(r.cx, r.cy), V = [l.streak, at(r.cx, r.y0 - 8 * sg, r.bw * 0.15, 3 * sg), at(r.cx, r.y1 + 8 * sg, r.bw * 0.15, 3 * sg)].filter(Boolean).map(v => [v[0] - b[0], v[1] - b[1], v[2] - b[2]]), p = [c0[0] - b[0], c0[1] - b[1], c0[2] - b[2]]; return V.length ? Math.min(40, mixDist(p, V)) : 40; };
+    const at = (x, y, a, b) => { const o = [0, 0, 0, 0]; return box(o, x, y, Math.max(1, a), Math.max(1, b)) ? o : null; }, lg = v => Math.log(Math.max(0.05, v) + 1);
+    for (const r of U) {
+      const l = lane(r.cx) || { x: r.cx, w: typ }, g = 4 * sg, c0 = at(r.cx, r.cy, r.bw * 0.2, r.bh * 0.2) || [...r.col, r.S], s = [at(r.x0 - g, r.cy, 3 * sg, r.bh * 0.2), at(r.x1 + g, r.cy, 3 * sg, r.bh * 0.2), at(r.cx, r.y0 - g, r.bw * 0.2, 2.5 * sg), at(r.cx, r.y1 + g, r.bw * 0.2, 2.5 * sg)], far = [at(l.x - l.w * 0.85, r.cy, l.w * 0.08, r.bh * 0.25), at(l.x + l.w * 0.85, r.cy, l.w * 0.08, r.bh * 0.25)];
+      const m = s.filter(Boolean).reduce((t, b) => [t[0] + r.col[0] - b[0], t[1] + r.col[1] - b[1], t[2] + r.col[2] - b[2]], [0, 0, 0]), q = Math.hypot(...m) || 1, pr = s.map(b => b ? ((r.col[0] - b[0]) * m[0] + (r.col[1] - b[1]) * m[1] + (r.col[2] - b[2]) * m[2]) / q : 99), ud = Math.min(pr[2], pr[3]), lr = Math.min(pr[0], pr[1]);
+      let host = 0, hostA = 0, kids = 0, kid1 = 0, kid2 = 0, kA = 0; for (const p of U) { if (p === r || p.x0 > r.x1 || p.x1 < r.x0 || p.y0 > r.y1 || p.y1 < r.y0) continue; const inP = p.area > 1.3 * r.area && r.cx > p.x0 && r.cx < p.x1 && r.cy > p.y0 && r.cy < p.y1 && hit(p, r.cx, r.cy), inR = p.area < 0.7 * r.area && hit(r, p.cx, p.cy); if (inP && p.strength > host) { host = p.strength; hostA = p.area / r.area; } if (inR && p.area > 0.1 * r.area) { kids++; if (p.strength > kid1) { kid2 = Math.abs(p.cy - r.cy) > 0.1 * r.bh ? kid1 : kid2; kid1 = p.strength; kA = p.area / r.area; } else if (p.strength > kid2) kid2 = p.strength; } }
+      const fm = Math.max(far[0] ? far[0][3] : 0, far[1] ? far[1][3] : 0), fd = Math.min(far[0] ? de(r.col, far[0]) : 99, far[1] ? de(r.col, far[1]) : 99), rf = (bot[Math.round(r.cx)] - h * 0.05 - r.cy) / (bot[Math.round(r.cx)] - h * 0.05 - top[Math.round(r.cx)]);
+      r.f = [lg(r.strength), lg(r.strength / (r.S + 1) * 10), r.strength / rmax, lg(q / Math.max(1, s.filter(Boolean).length)), r.S, r.S - r.side, r.S - Math.min(99, r.low), r.S - (r.up < 0 ? 0 : r.up), r.S - (r.dn < 0 ? 0 : r.dn), Math.min(40, ud), Math.min(40, lr), Math.min(60, fd), r.S - fm, r.solid, r.bw / l.w, r.bh / l.w, r.bh / r.bw, (r.bw - r.bh) / typ, Math.abs(r.cx - l.x) / l.w, r.area / (r.bw * r.bh), rf, Math.min(r.x0 - roi.x0, roi.x1 - 1 - r.x1) / typ, l.streak ? de(r.col, l.streak) : 60, host ? r.strength / host : 3, Math.min(20, hostA), kids, kid1 / (r.strength + 1), kid2 / (r.strength + 1), kA, rough, r.cutv || 0, r.cuth || 0, r.bw / w, de(c0, r.col), typ / w, r.y0 <= top[Math.round(r.cx)] + 3 * sg ? 1 : 0, l.v ? lg(l.v) : 0, mixTo(r, l, c0)];
+    }
+    U.lanes = LN; return U;
+  }
+
+  function candidates(pre, origin, front, opt) {
+    const { w, h, lab } = pre, n = w * h, sens = opt.sens == null ? 50 : opt.sens;
+    const sg = h / 900, mL = Math.max(2, Math.round(h * 0.006));
+    const lo = x => yAt(front, x, w) + h * 0.011, hi = x => Math.min(h - 1, yAt(origin, x, w) + h * 0.035), ex = Math.max(2, Math.round(w * 0.022));
+    // xoá hai vạch chì: nội suy dọc qua vạch xuất phát
+    const C = ['L', 'a', 'b'].map(k => Float32Array.from(lab[k]));
+    for (const ch of C) for (let x = 0; x < w; x++) {
+      const yo = Math.round(yAt(origin, x, w)), a = Math.max(0, yo - mL), b = Math.min(h - 1, yo + mL), va = ch[a * w + x], vb = ch[b * w + x];
+      for (let y = a; y <= b; y++) ch[y * w + x] = va + (vb - va) * (y - a) / (b - a || 1);
+    }
+    const s1 = 1.8 * sg, S3 = C.map(c => blur(c, w, h, s1));
+    const under = (x, y) => { const d = y - yAt(origin, x, w); return d > h * 0.02 && d < h * 0.14 && y < h * 0.97; };
+    const inside = (x, y) => x >= ex && x < w - ex && y >= lo(x) && (y <= hi(x) || under(x, y));
+    const bg = background({ L: S3[0], a: S3[1], b: S3[2] }, w, h, inside, under);
+    const S = new Float32Array(n), mask = new Uint8Array(n);
+    for (let x = ex; x < w - ex; x++) {
+      const y0 = Math.max(0, Math.ceil(lo(x))), y1 = Math.floor(hi(x));
+      for (let y = y0; y <= y1; y++) {
+        const i = y * w + x, b = bg.basis(x, y), dl = S3[0][i] - bg.ev(bg.co[0], b), da = S3[1][i] - bg.ev(bg.co[1], b), db = S3[2][i] - bg.ev(bg.co[2], b);
+        S[i] = Math.sqrt(dl * dl + da * da + db * db); mask[i] = 1;
+      }
+    }
+    const smp = []; for (let i = 0; i < n; i += 7) if (mask[i]) smp.push(S[i]);
+    const noise = quant(smp, 0.08), T = 6.5 * Math.pow(0.5, (sens - 50) / 25);
+    const { fl, holes } = fillRings(S, mask, w, h, n * 0.006);
+    for (const cc of holes) { let c = 0; const t = [0, 0, 0]; for (const i of cc) for (const d of [-1, 1, -w, w]) { const j = i + d; if (!fl[j]) { c++; for (let k = 0; k < 3; k++) t[k] += S3[k][j]; } } if (c) for (const i of cc) for (let k = 0; k < 3; k++) S3[k][i] = t[k] / c; }
+    const extra = [];
+    const regs = blobs(S3, w, h, { x0: ex, x1: w - ex, lo, hi: x => Math.min(h - 2, yAt(origin, x, w) + h * 0.05) }, opt, sg, n, S, extra, (x, y) => { const b = bg.basis(x, y); return [bg.ev(bg.co[0], b), bg.ev(bg.co[1], b), bg.ev(bg.co[2], b)]; });
+    return { regions: regs, T, noise, lanes: regs.lanes };
+  }
+
+  /* ---------- chọn vùng: mô hình cây quyết định học từ vết đã đánh dấu ---------- */
+  const MODEL={"b":-0.7818,"t":[[18,0.253,1,16,7,4.9427,2,9,4,7.146,3,6,37,2.8199,4,5,-1,-0.1019,0,0,-1,-0.0104,0,0,13,0.8987,7,8,-1,-0.0324,0,0,-1,0.0579,0,0,8,6.5542,10,13,2,0.1328,11,12,-1,0.0209,0,0,-1,0.1259,0,0,25,12.5,14,15,-1,0.2079,0,0,-1,0.0441,0,0,37,18.581,17,20,5,-0.9945,18,19,-1,-0.1071,0,0,-1,-0.0739,0,0,29,0.7046,21,24,21,0.4405,22,23,-1,0.1365,0,0,-1,-0.0133,0,0,20,0.3866,25,26,-1,0.0348,0,0,-1,-0.0758,0,0],[18,0.2578,1,16,37,13.177,2,9,7,2.6741,3,6,2,0.011,4,5,-1,-0.0679,0,0,-1,-0.0028,0,0,2,0.0978,7,8,-1,0.0154,0,0,-1,0.1145,0,0,19,0.6231,10,13,29,3.2877,11,12,-1,0.0442,0,0,-1,-0.0763,0,0,8,9.504,14,15,-1,0.1038,0,0,-1,0.1907,0,0,12,21.844,17,22,18,0.389,18,21,2,0.3278,19,20,-1,-0.0702,0,0,-1,0.0384,0,0,-1,-0.1036,0,0,24,7.2607,23,26,8,1.3897,24,25,-1,-0.0513,0,0,-1,0.1028,0,0,-1,-0.0599,0,0],[4,14.225,1,14,6,2.1721,2,7,37,4.259,3,4,-1,-0.1033,0,0,7,-25.424,5,6,-1,0.0684,0,0,-1,-0.0624,0,0,10,1.5577,8,11,25,13.5,9,10,-1,-0.0806,0,0,-1,-0.0102,0,0,19,0.6985,12,13,-1,-0.0676,0,0,-1,0.0733,0,0,19,0.6749,15,20,18,0.389,16,19,19,0.5874,17,18,-1,-0.0601,0,0,-1,0.0165,0,0,-1,-0.0892,0,0,9,4.532,21,24,18,0.2578,22,23,-1,0.0438,0,0,-1,-0.0759,0,0,15,1.7143,25,26,-1,0.1407,0,0,-1,0.0108,0,0],[7,5.4958,1,14,5,0.9521,2,7,18,0.3539,3,6,4,9.1141,4,5,-1,-0.0854,0,0,-1,0.0089,0,0,-1,-0.1013,0,0,7,-6.1758,8,11,0,2.5942,9,10,-1,-0.0553,0,0,-1,0.0289,0,0,2,0.1033,12,13,-1,-0.0128,0,0,-1,0.0699,0,0,19,0.6876,15,20,37,22.201,16,19,19,0.6067,17,18,-1,-0.0752,0,0,-1,-0.0106,0,0,-1,0.0471,0,0,6,2.6333,21,24,37,20.171,22,23,-1,-0.0562,0,0,-1,0.0981,0,0,18,0.3178,25,26,-1,0.1307,0,0,-1,-0.0338,0,0],[5,0.9521,1,12,18,0.3055,2,9,4,13.096,3,6,37,2.0322,4,5,-1,-0.0885,0,0,-1,-0.0193,0,0,9,4.807,7,8,-1,-0.0151,0,0,-1,0.0737,0,0,12,12.953,10,11,-1,-0.0961,0,0,-1,-0.0336,0,0,7,2.3928,13,20,2,0.1703,14,17,2,0.0,15,16,-1,-0.0716,0,0,-1,-0.0148,0,0,15,0.6709,18,19,-1,-0.0169,0,0,-1,0.0917,0,0,13,0.9516,21,24,2,0.1113,22,23,-1,-0.0236,0,0,-1,0.0496,0,0,18,0.1833,25,26,-1,0.1355,0,0,-1,-0.0048,0,0],[8,6.7185,1,12,18,0.2753,2,9,10,0.8886,3,6,37,1.011,4,5,-1,-0.0816,0,0,-1,-0.0179,0,0,19,0.7119,7,8,-1,-0.0199,0,0,-1,0.0548,0,0,12,12.662,10,11,-1,-0.0933,0,0,-1,-0.0438,0,0,7,6.0774,13,20,29,2.3581,14,17,37,10.616,15,16,-1,0.003,0,0,-1,0.1081,0,0,0,3.2229,18,19,-1,-0.068,0,0,-1,0.0844,0,0,18,0.4181,21,24,19,0.6876,22,23,-1,0.0528,0,0,-1,0.1271,0,0,20,0.3592,25,26,-1,0.0412,0,0,-1,-0.0807,0,0],[18,0.2578,1,16,13,0.9383,2,9,4,16.282,3,6,37,3.2628,4,5,-1,-0.0763,0,0,-1,-0.012,0,0,28,0.4346,7,8,-1,-0.0122,0,0,-1,0.0464,0,0,37,3.9521,10,13,4,7.7373,11,12,-1,-0.0801,0,0,-1,0.0294,0,0,1,0.6819,14,15,-1,0.0231,0,0,-1,0.1134,0,0,37,10.389,17,22,12,26.611,18,21,30,0.5,19,20,-1,-0.0907,0,0,-1,-0.0233,0,0,-1,-0.0212,0,0,20,0.8906,23,26,29,0.7603,24,25,-1,0.0799,0,0,-1,-0.0387,0,0,-1,-0.0707,0,0],[7,4.6608,1,12,4,14.941,2,7,6,1.8139,3,4,-1,-0.0882,0,0,37,3.2628,5,6,-1,-0.0698,0,0,-1,0.0308,0,0,5,-13.042,8,9,-1,-0.0779,0,0,19,0.5693,10,11,-1,-0.0633,0,0,-1,0.0166,0,0,37,16.844,13,20,19,0.6876,14,17,19,0.5874,15,16,-1,-0.0751,0,0,-1,-0.0203,0,0,18,0.3178,18,19,-1,0.0622,0,0,-1,-0.0671,0,0,13,0.9542,21,24,25,8.5,22,23,-1,0.0744,0,0,-1,-0.0233,0,0,20,0.9765,25,26,-1,0.1266,0,0,-1,-0.0528,0,0],[6,2.1721,1,14,4,14.684,2,7,33,6.0708,3,4,-1,-0.0877,0,0,18,0.1658,5,6,-1,0.0487,0,0,-1,-0.0496,0,0,18,0.4655,8,11,21,0.0205,9,10,-1,-0.0345,0,0,-1,0.0382,0,0,29,0.31575,12,13,-1,0.0119,0,0,-1,-0.0916,0,0,2,0.1625,15,22,19,0.6067,16,19,15,0.4909,17,18,-1,-0.0915,0,0,-1,-0.0501,0,0,37,12.587,20,21,-1,-0.0009,0,0,-1,0.0782,0,0,18,0.4097,23,26,29,3.6074,24,25,-1,0.0994,0,0,-1,0.0355,0,0,-1,-0.0662,0,0],[18,0.2753,1,16,2,0.1251,2,9,2,0.0164,3,6,26,4.3507,4,5,-1,-0.0673,0,0,-1,0.0104,0,0,31,0.0,7,8,-1,0.0351,0,0,-1,-0.0427,0,0,25,16.5,10,13,8,1.9651,11,12,-1,0.0191,0,0,-1,0.0944,0,0,10,-0.1705,14,15,-1,0.0704,0,0,-1,-0.0635,0,0,8,23.56,17,22,18,0.4316,18,21,12,18.293,19,20,-1,-0.0613,0,0,-1,0.0098,0,0,-1,-0.0866,0,0,29,0.7603,23,24,-1,0.0861,0,0,18,0.3767,25,26,-1,0.0421,0,0,-1,-0.0813,0,0],[18,0.3682,1,14,8,2.5328,2,7,4,6.7075,3,4,-1,-0.0801,0,0,24,4.4854,5,6,-1,0.0179,0,0,-1,-0.0356,0,0,37,13.47,8,11,7,-0.5929,9,10,-1,-0.02,0,0,-1,0.0493,0,0,25,8.5,12,13,-1,0.1004,0,0,-1,0.0233,0,0,37,10.389,15,20,21,2.3611,16,17,-1,-0.0872,0,0,24,1.8974,18,19,-1,0.0559,0,0,-1,-0.0749,0,0,34,0.13035,21,24,17,0.7024,22,23,-1,0.0803,0,0,-1,-0.059,0,0,3,3.3748,25,26,-1,-0.0768,0,0,-1,0.0114,0,0],[37,3.1165,1,12,6,3.0999,2,7,18,0.4655,3,6,4,22.597,4,5,-1,-0.0688,0,0,-1,0.0257,0,0,-1,-0.0897,0,0,4,16.282,8,9,-1,-0.06,0,0,14,0.6118,10,11,-1,-0.0572,0,0,-1,0.0208,0,0,18,0.1697,13,20,13,0.9424,14,17,19,0.5656,15,16,-1,-0.058,0,0,-1,0.0258,0,0,1,0.6819,18,19,-1,0.0111,0,0,-1,0.0915,0,0,29,0.65735,21,24,4,17.88,22,23,-1,-0.0585,0,0,-1,0.0606,0,0,18,0.3767,25,26,-1,-0.0235,0,0,-1,-0.084,0,0],[18,0.389,1,16,37,13.47,2,9,10,0.0832,3,6,9,3.8628,4,5,-1,-0.0637,0,0,-1,-0.0091,0,0,14,0.6477,7,8,-1,-0.0275,0,0,-1,0.0285,0,0,29,3.6074,10,13,25,9.5,11,12,-1,0.0979,0,0,-1,-0.0035,0,0,32,0.2041,14,15,-1,-0.0434,0,0,-1,0.0658,0,0,34,0.141,17,22,37,5.9824,18,19,-1,-0.0688,0,0,23,0.4637,20,21,-1,0.0806,0,0,-1,-0.0292,0,0,29,0.27645,23,26,1,1.3293,24,25,-1,0.0153,0,0,-1,-0.0724,0,0,-1,-0.0879,0,0],[18,0.389,1,16,37,16.454,2,9,10,0.0832,3,6,9,3.8628,4,5,-1,-0.0612,0,0,-1,-0.0062,0,0,18,0.0657,7,8,-1,0.0372,0,0,-1,-0.0073,0,0,13,0.8191,10,13,29,3.3805,11,12,-1,0.0581,0,0,-1,-0.047,0,0,25,8.5,14,15,-1,0.0939,0,0,-1,0.0222,0,0,29,0.38375,17,22,7,2.6741,18,19,-1,-0.0738,0,0,18,0.7905,20,21,-1,-0.0366,0,0,-1,0.0765,0,0,21,2.3611,23,24,-1,-0.0855,0,0,18,0.4655,25,26,-1,0.0481,0,0,-1,-0.0688,0,0],[18,0.389,1,16,37,22.201,2,9,13,0.9122,3,6,20,0.4445,4,5,-1,-0.0435,0,0,-1,-0.0083,0,0,10,0.8886,7,8,-1,-0.032,0,0,-1,0.0395,0,0,16,0.2234,10,13,19,0.7397,11,12,-1,-0.0528,0,0,-1,0.0227,0,0,13,0.9542,14,15,-1,0.0536,0,0,-1,0.0981,0,0,34,0.141,17,24,8,5.9444,18,21,37,2.2162,19,20,-1,-0.0709,0,0,-1,-0.027,0,0,7,6.0774,22,23,-1,-0.0535,0,0,-1,0.0361,0,0,29,0.27645,25,26,-1,-0.0473,0,0,-1,-0.085,0,0],[6,1.8139,1,12,18,0.4655,2,9,11,2.6461,3,6,34,0.1819,4,5,-1,-0.0874,0,0,-1,-0.0201,0,0,1,1.5219,7,8,-1,0.0293,0,0,-1,-0.0312,0,0,37,20.171,10,11,-1,-0.0851,0,0,-1,0.005,0,0,19,0.6562,13,20,21,0.0,14,17,4,18.919,15,16,-1,-0.042,0,0,-1,0.033,0,0,17,-0.4205,18,19,-1,0.0004,0,0,-1,-0.0526,0,0,37,13.47,21,24,14,0.6118,22,23,-1,-0.0426,0,0,-1,0.0278,0,0,25,8.5,25,26,-1,0.0851,0,0,-1,0.0061,0,0],[4,13.096,1,12,5,0.5901,2,7,37,2.0322,3,4,-1,-0.0801,0,0,7,-25.424,5,6,-1,0.0408,0,0,-1,-0.0474,0,0,8,2.4607,8,9,-1,-0.0504,0,0,20,0.2107,10,11,-1,-0.0473,0,0,-1,0.0746,0,0,9,0.0509,13,20,24,4.3198,14,17,12,20.495,15,16,-1,-0.0367,0,0,-1,0.0363,0,0,15,0.8936,18,19,-1,-0.0722,0,0,-1,-0.0076,0,0,13,0.9439,21,24,19,0.5656,22,23,-1,-0.046,0,0,-1,0.012,0,0,14,0.6023,25,26,-1,-0.0016,0,0,-1,0.0736,0,0],[18,0.3959,1,16,37,22.201,2,9,2,0.0164,3,6,26,4.3507,4,5,-1,-0.0579,0,0,-1,0.0112,0,0,19,0.7105,7,8,-1,-0.0173,0,0,-1,0.0314,0,0,17,1.0795,10,13,25,7.5,11,12,-1,0.0862,0,0,-1,0.0269,0,0,19,0.7445,14,15,-1,-0.0504,0,0,-1,0.0343,0,0,29,0.38375,17,22,1,1.6081,18,21,32,0.1755,19,20,-1,0.0383,0,0,-1,-0.0532,0,0,-1,-0.0696,0,0,18,0.4655,23,26,10,5.4216,24,25,-1,-0.0698,0,0,-1,0.0035,0,0,-1,-0.0838,0,0],[6,1.6962,1,14,37,2.4025,2,9,4,22.597,3,6,25,34.5,4,5,-1,-0.0791,0,0,-1,0.0251,0,0,21,1.7544,7,8,-1,-0.061,0,0,-1,0.1329,0,0,11,2.6461,10,11,-1,-0.0642,0,0,18,0.2753,12,13,-1,0.0434,0,0,-1,-0.0467,0,0,14,0.6118,15,20,18,0.3767,16,19,12,42.332,17,18,-1,-0.0062,0,0,-1,-0.0709,0,0,-1,-0.0739,0,0,13,0.9337,21,24,2,0.0,22,23,-1,-0.0477,0,0,-1,0.0081,0,0,8,2.5328,25,26,-1,0.0114,0,0,-1,0.0663,0,0],[18,0.3959,1,16,9,0.9227,2,9,12,11.928,3,6,4,50.687,4,5,-1,-0.0558,0,0,-1,0.0098,0,0,24,4.3198,7,8,-1,0.0281,0,0,-1,-0.0451,0,0,13,0.9644,10,13,37,30.946,11,12,-1,-0.0008,0,0,-1,0.0628,0,0,31,0.0,14,15,-1,0.0693,0,0,-1,0.0022,0,0,29,0.38375,17,24,4,16.476,18,21,18,1.1521,19,20,-1,-0.0715,0,0,-1,0.0119,0,0,32,0.168,22,23,-1,0.0546,0,0,-1,-0.0418,0,0,18,0.4655,25,26,-1,-0.0409,0,0,-1,-0.0819,0,0],[6,1.6962,1,14,37,2.2162,2,7,4,22.597,3,4,-1,-0.0761,0,0,21,1.7544,5,6,-1,-0.0549,0,0,-1,0.1202,0,0,18,0.2986,8,11,29,0.4289,9,10,-1,-0.0715,0,0,-1,0.0332,0,0,12,11.32,12,13,-1,-0.0594,0,0,-1,0.0476,0,0,14,0.6118,15,20,34,0.1634,16,19,18,0.3299,17,18,-1,0.0257,0,0,-1,-0.0532,0,0,-1,-0.0551,0,0,7,-11.086,21,24,22,16.008,22,23,-1,-0.0764,0,0,-1,-0.0093,0,0,27,0.8068,25,26,-1,0.0503,0,0,-1,0.001,0,0],[18,0.3959,1,16,2,0.1641,2,9,7,-11.855,3,6,29,3.8892,4,5,-1,-0.0642,0,0,-1,0.0212,0,0,36,4.8925,7,8,-1,-0.0437,0,0,-1,0.0153,0,0,14,0.3929,10,13,37,4.6008,11,12,-1,0.0156,0,0,-1,-0.098,0,0,15,1.7955,14,15,-1,0.0568,0,0,-1,-0.0196,0,0,34,0.141,17,22,7,6.0774,18,19,-1,-0.0569,0,0,16,0.5294,20,21,-1,-0.05,0,0,-1,0.048,0,0,21,2.3611,23,24,-1,-0.0786,0,0,32,0.1306,25,26,-1,-0.0511,0,0,-1,0.0855,0,0],[37,3.1165,1,12,4,16.282,2,7,37,0.7088,3,4,-1,-0.0735,0,0,20,0.7778,5,6,-1,-0.0577,0,0,-1,-0.0118,0,0,5,-10.286,8,9,-1,-0.0638,0,0,24,3.2532,10,11,-1,0.0269,0,0,-1,-0.0192,0,0,13,0.9493,13,20,28,0.4585,14,17,10,9.4068,15,16,-1,-0.011,0,0,-1,-0.0493,0,0,19,0.5725,18,19,-1,-0.0332,0,0,-1,0.0309,0,0,14,0.6786,21,24,34,0.1732,22,23,-1,0.0328,0,0,-1,-0.0383,0,0,30,0.5,25,26,-1,0.0638,0,0,-1,-0.0283,0,0],[18,0.3959,1,14,37,30.946,2,7,4,3.9436,3,4,-1,-0.08,0,0,9,-0.1438,5,6,-1,-0.0209,0,0,-1,0.0198,0,0,32,0.3462,8,11,14,0.5,9,10,-1,-0.0141,0,0,-1,0.0845,0,0,20,0.9065,12,13,-1,0.016,0,0,-1,-0.0754,0,0,29,0.38375,15,22,4,18.123,16,19,18,1.0954,17,18,-1,-0.0636,0,0,-1,0.0142,0,0,32,0.1586,20,21,-1,0.057,0,0,-1,-0.0398,0,0,37,15.746,23,26,21,2.3611,24,25,-1,-0.0789,0,0,-1,-0.0154,0,0,-1,-0.0289,0,0],[18,0.4316,1,16,2,0.1113,2,9,7,-11.855,3,6,19,0.912,4,5,-1,-0.0641,0,0,-1,0.0523,0,0,36,4.9337,7,8,-1,-0.0484,0,0,-1,0.0081,0,0,25,12.5,10,13,8,1.8973,11,12,-1,-0.0037,0,0,-1,0.0543,0,0,15,1.7143,14,15,-1,0.0189,0,0,-1,-0.0685,0,0,34,0.141,17,22,7,6.0774,18,19,-1,-0.0562,0,0,18,0.7905,20,21,-1,-0.0248,0,0,-1,0.0668,0,0,29,0.2433,23,26,1,1.3056,24,25,-1,0.04,0,0,-1,-0.0519,0,0,-1,-0.0779,0,0],[6,1.1237,1,12,37,3.7184,2,5,18,0.4655,3,4,-1,-0.0433,0,0,-1,-0.0787,0,0,11,6.8342,6,9,32,0.222,7,8,-1,-0.0681,0,0,-1,0.0047,0,0,19,0.5725,10,11,-1,-0.0449,0,0,-1,0.0528,0,0,31,0.0,13,20,1,0.3314,14,17,36,6.1573,15,16,-1,-0.0388,0,0,-1,0.0488,0,0,19,0.6749,18,19,-1,-0.0157,0,0,-1,0.0475,0,0,28,0.4521,21,24,11,22.421,22,23,-1,-0.0688,0,0,-1,-0.0186,0,0,2,0.1625,25,26,-1,-0.0257,0,0,-1,0.0481,0,0],[4,7.5757,1,12,5,3.1037,2,9,19,0.5005,3,6,18,0.2046,4,5,-1,0.0586,0,0,-1,-0.0405,0,0,12,1.3144,7,8,-1,-0.0741,0,0,-1,-0.0356,0,0,19,0.8142,10,11,-1,0.0446,0,0,-1,-0.0477,0,0,18,0.4316,13,20,37,23.561,14,17,19,0.5874,15,16,-1,-0.0428,0,0,-1,0.0133,0,0,17,1.0795,18,19,-1,0.0649,0,0,-1,-0.046,0,0,29,0.38375,21,24,18,0.7905,22,23,-1,-0.0345,0,0,-1,0.0498,0,0,18,0.4655,25,26,-1,-0.0144,0,0,-1,-0.0739,0,0],[18,0.1697,1,16,1,0.3314,2,9,5,-9.2897,3,6,20,0.5244,4,5,-1,0.122,0,0,-1,-0.0135,0,0,15,0.9388,7,8,-1,-0.0545,0,0,-1,-0.0085,0,0,17,-0.8088,10,13,8,-1.7395,11,12,-1,0.0137,0,0,-1,-0.0656,0,0,24,2.593,14,15,-1,0.051,0,0,-1,0.0047,0,0,12,17.639,17,22,13,0.997,18,21,18,0.4717,19,20,-1,-0.024,0,0,-1,-0.057,0,0,-1,-0.0696,0,0,7,-4.8348,23,24,-1,-0.0483,0,0,25,14.5,25,26,-1,0.0396,0,0,-1,-0.0553,0,0],[4,7.5757,1,12,12,1.3144,2,5,18,0.0267,3,4,-1,-0.0351,0,0,-1,-0.073,0,0,23,1.1021,6,9,21,1.2614,7,8,-1,-0.059,0,0,-1,-0.0052,0,0,2,0.1001,10,11,-1,-0.0157,0,0,-1,0.0774,0,0,37,16.454,13,20,29,2.3581,14,17,20,0.1082,15,16,-1,-0.0394,0,0,-1,0.0206,0,0,9,4.8978,18,19,-1,-0.045,0,0,-1,0.0072,0,0,25,8.5,21,24,29,3.6074,22,23,-1,0.0753,0,0,-1,-0.0354,0,0,33,7.2033,25,26,-1,-0.0719,0,0,-1,0.028,0,0],[18,0.4316,1,12,4,3.9436,2,5,25,47.5,3,4,-1,-0.0762,0,0,-1,0.0122,0,0,37,30.946,6,9,9,-1.4663,7,8,-1,-0.0222,0,0,-1,0.0135,0,0,32,0.3462,10,11,-1,0.0702,0,0,-1,-0.0359,0,0,29,0.38375,13,20,1,1.5678,14,17,16,1.7159,15,16,-1,0.0538,0,0,-1,-0.0457,0,0,22,4.6282,18,19,-1,0.0172,0,0,-1,-0.0656,0,0,21,2.4615,21,24,34,0.11455,22,23,-1,-0.0174,0,0,-1,-0.0744,0,0,6,-5.4655,25,26,-1,0.054,0,0,-1,-0.0447,0,0],[4,6.7075,1,12,8,4.732,2,7,12,4.312,3,6,30,0.5,4,5,-1,-0.0709,0,0,-1,-0.0183,0,0,-1,0.0264,0,0,20,0.0052,8,9,-1,-0.0252,0,0,27,1.014,10,11,-1,0.0891,0,0,-1,-0.0209,0,0,18,0.1697,13,20,1,1.1418,14,17,29,3.6074,15,16,-1,0.0102,0,0,-1,-0.0346,0,0,25,15.5,18,19,-1,0.0486,0,0,-1,-0.0494,0,0,29,0.45705,21,24,25,9.5,22,23,-1,0.0344,0,0,-1,-0.0693,0,0,18,0.4655,25,26,-1,-0.0244,0,0,-1,-0.0731,0,0],[18,0.451,1,16,31,0.0,2,9,13,0.9542,3,6,2,0.0,4,5,-1,-0.0391,0,0,-1,0.0023,0,0,1,0.3314,7,8,-1,-0.0217,0,0,-1,0.0493,0,0,18,0.042,10,13,24,3.8814,11,12,-1,0.044,0,0,-1,-0.0425,0,0,11,18.074,14,15,-1,-0.0594,0,0,-1,-0.0089,0,0,34,0.141,17,24,1,1.5678,18,21,20,0.3592,19,20,-1,0.0452,0,0,-1,-0.0307,0,0,22,4.6282,22,23,-1,0.0185,0,0,-1,-0.0582,0,0,37,20.171,25,26,-1,-0.0742,0,0,-1,-0.0186,0,0],[18,0.4655,1,16,28,0.4585,2,9,9,0.2064,3,6,26,0.0881,4,5,-1,-0.0532,0,0,-1,-0.0044,0,0,15,2.0455,7,8,-1,0.0098,0,0,-1,-0.0636,0,0,0,2.2404,10,13,12,45.666,11,12,-1,0.0173,0,0,-1,-0.0399,0,0,25,17.5,14,15,-1,0.0515,0,0,-1,-0.0407,0,0,29,0.38375,17,24,18,0.7905,18,21,13,0.8249,19,20,-1,-0.004,0,0,-1,-0.0591,0,0,7,1.9188,22,23,-1,-0.0449,0,0,-1,0.0643,0,0,34,0.11455,25,26,-1,-0.0212,0,0,-1,-0.0737,0,0],[18,0.451,1,16,37,30.946,2,9,4,3.9436,3,6,25,47.5,4,5,-1,-0.0734,0,0,-1,0.0125,0,0,28,0.4585,7,8,-1,-0.0072,0,0,-1,0.0216,0,0,32,0.3462,10,13,14,0.5143,11,12,-1,-0.0343,0,0,-1,0.0695,0,0,14,1.2258,14,15,-1,0.0224,0,0,-1,-0.0709,0,0,29,0.38375,17,24,1,1.5678,18,21,16,1.7159,19,20,-1,0.0513,0,0,-1,-0.0426,0,0,22,4.6282,22,23,-1,0.0191,0,0,-1,-0.0606,0,0,37,6.2911,25,26,-1,-0.0737,0,0,-1,-0.0417,0,0],[31,0.0,1,12,19,0.6067,2,5,15,0.4909,3,4,-1,-0.0783,0,0,-1,-0.0119,0,0,1,0.1401,6,9,27,4.8246,7,8,-1,-0.0425,0,0,-1,0.0306,0,0,15,1.6364,10,11,-1,0.0323,0,0,-1,-0.0315,0,0,11,18.074,13,20,18,0.0382,14,17,33,5.2294,15,16,-1,-0.0198,0,0,-1,0.0653,0,0,24,1.3105,18,19,-1,0.0144,0,0,-1,-0.0632,0,0,16,0.9841,21,24,15,0.806,22,23,-1,-0.0443,0,0,-1,0.0244,0,0,34,0.13035,25,26,-1,-0.0404,0,0,-1,0.0466,0,0],[18,0.4655,1,16,14,0.6023,2,9,12,42.332,3,6,12,8.2471,4,5,-1,-0.0542,0,0,-1,0.0199,0,0,6,30.413,7,8,-1,-0.095,0,0,-1,-0.0182,0,0,7,-11.086,10,13,22,15.784,11,12,-1,-0.0682,0,0,-1,0.0012,0,0,15,1.7143,14,15,-1,0.0225,0,0,-1,-0.0296,0,0,29,0.38375,17,22,32,0.1755,18,21,7,1.9188,19,20,-1,-0.0407,0,0,-1,0.0513,0,0,-1,-0.0624,0,0,36,3.4203,23,26,36,2.9043,24,25,-1,-0.0406,0,0,-1,0.0266,0,0,-1,-0.0708,0,0],[31,0.0,1,14,19,0.5656,2,7,15,0.5658,3,4,-1,-0.0781,0,0,33,1.1283,5,6,-1,-0.0502,0,0,-1,-0.0034,0,0,13,0.9745,8,11,29,3.6074,9,10,-1,0.0078,0,0,-1,-0.0285,0,0,32,0.0719,12,13,-1,-0.0221,0,0,-1,0.0484,0,0,18,0.042,15,20,24,3.8814,16,19,13,0.9914,17,18,-1,-0.0301,0,0,-1,0.05,0,0,-1,-0.0386,0,0,2,0.0,21,24,10,-1.0485,22,23,-1,0.0722,0,0,-1,-0.0222,0,0,11,19.897,25,26,-1,-0.057,0,0,-1,-0.0184,0,0],[14,0.6118,1,16,34,0.1634,2,9,12,8.2471,3,6,18,0.0657,4,5,-1,0.0135,0,0,-1,-0.0521,0,0,16,1.6957,7,8,-1,0.0392,0,0,-1,-0.0262,0,0,10,4.3224,10,13,0,1.288,11,12,-1,0.0227,0,0,-1,-0.0314,0,0,29,0.2467,14,15,-1,0.0015,0,0,-1,-0.0719,0,0,4,3.9436,17,20,22,4.6282,18,19,-1,0.0056,0,0,-1,-0.0698,0,0,2,0.1449,21,24,7,-11.855,22,23,-1,-0.0443,0,0,-1,0.0053,0,0,25,12.5,25,26,-1,0.0376,0,0,-1,-0.0273,0,0],[37,16.454,1,12,18,0.4717,2,7,4,3.9436,3,4,-1,-0.0663,0,0,35,0.5,5,6,-1,0.0028,0,0,-1,-0.06,0,0,34,0.141,8,11,4,16.688,9,10,-1,-0.0398,0,0,-1,0.0234,0,0,-1,-0.0715,0,0,25,7.5,13,20,29,3.6074,14,17,4,12.892,15,16,-1,-0.0585,0,0,-1,0.0665,0,0,12,73.741,18,19,-1,-0.0088,0,0,-1,-0.0924,0,0,36,5.8364,21,24,29,0.993,22,23,-1,-0.0418,0,0,-1,0.0392,0,0,27,0.9077,25,26,-1,0.0266,0,0,-1,-0.0977,0,0],[4,3.9436,1,12,32,0.0423,2,5,1,2.2662,3,4,-1,0.0106,0,0,-1,-0.0086,0,0,22,4.6282,6,9,2,0.0671,7,8,-1,-0.0138,0,0,-1,0.0225,0,0,6,2.1721,10,11,-1,-0.074,0,0,-1,-0.0209,0,0,14,0.5538,13,20,34,0.1455,14,17,21,0.1429,15,16,-1,-0.0428,0,0,-1,0.0251,0,0,10,2.1098,18,19,-1,-0.0062,0,0,-1,-0.0563,0,0,20,0.9728,21,24,9,-1.4663,22,23,-1,-0.0183,0,0,-1,0.0176,0,0,37,29.614,25,26,-1,-0.1116,0,0,-1,-0.0047,0,0],[4,3.9436,1,12,22,4.6282,2,5,12,0.574,3,4,-1,-0.0139,0,0,-1,0.0221,0,0,32,0.0423,6,9,3,1.4722,7,8,-1,0.0096,0,0,-1,-0.0073,0,0,25,47.5,10,11,-1,-0.0708,0,0,-1,0.0128,0,0,31,0.0,13,20,19,0.5656,14,17,17,-0.3929,15,16,-1,0.004,0,0,-1,-0.0438,0,0,2,0.0,18,19,-1,-0.0273,0,0,-1,0.0215,0,0,18,0.0382,21,24,14,0.7841,22,23,-1,-0.0373,0,0,-1,0.0399,0,0,12,21.844,25,26,-1,-0.0482,0,0,-1,-0.0008,0,0],[31,0.0,1,14,20,0.9474,2,9,13,0.9542,3,6,10,9.7736,4,5,-1,0.009,0,0,-1,-0.0305,0,0,32,0.078,7,8,-1,-0.0156,0,0,-1,0.0421,0,0,35,0.5,10,13,22,33.483,11,12,-1,-0.0691,0,0,-1,0.0498,0,0,-1,-0.1131,0,0,18,0.042,15,20,14,0.7841,16,17,-1,-0.0378,0,0,7,5.6398,18,19,-1,0.0014,0,0,-1,0.0673,0,0,26,1.2394,21,24,12,21.431,22,23,-1,-0.0582,0,0,-1,-0.0113,0,0,13,0.9554,25,26,-1,-0.0421,0,0,-1,0.0131,0,0],[18,0.4717,1,12,4,3.2438,2,5,7,2.6741,3,4,-1,-0.0727,0,0,-1,-0.0041,0,0,1,1.1568,6,9,22,4.6282,7,8,-1,0.0272,0,0,-1,-0.0143,0,0,25,11.5,10,11,-1,0.0293,0,0,-1,-0.0244,0,0,29,0.38375,13,20,32,0.1755,14,17,14,0.5366,15,16,-1,-0.042,0,0,-1,0.0569,0,0,24,3.1872,18,19,-1,-0.0643,0,0,-1,-0.0033,0,0,37,6.2911,21,24,31,0.5946,22,23,-1,-0.0721,0,0,-1,0.0003,0,0,15,1.3556,25,26,-1,-0.0502,0,0,-1,0.0241,0,0],[31,0.0,1,14,13,0.9745,2,9,19,0.5412,3,6,15,0.6885,4,5,-1,-0.0699,0,0,-1,-0.0095,0,0,20,0.9474,7,8,-1,0.0036,0,0,-1,-0.0548,0,0,14,0.4091,10,11,-1,-0.0605,0,0,30,0.5,12,13,-1,0.0516,0,0,-1,-0.044,0,0,11,18.074,15,20,23,1.0237,16,19,18,0.0124,17,18,-1,0.0223,0,0,-1,-0.0512,0,0,-1,0.0432,0,0,15,0.7882,21,24,29,0.4922,22,23,-1,0.0195,0,0,-1,-0.048,0,0,34,0.124,25,26,-1,-0.0438,0,0,-1,0.0545,0,0],[18,0.4717,1,16,36,4.8054,2,9,20,0.8864,3,6,20,0.0112,4,5,-1,-0.1055,0,0,-1,0.0019,0,0,10,4.9491,7,8,-1,-0.1238,0,0,-1,-0.0127,0,0,20,0.6541,10,13,24,2.5154,11,12,-1,0.0153,0,0,-1,-0.0216,0,0,25,6.5,14,15,-1,0.0399,0,0,-1,-0.0015,0,0,7,2.6741,17,22,21,2.9333,18,19,-1,-0.0681,0,0,8,1.5083,20,21,-1,-0.0172,0,0,-1,0.032,0,0,10,6.9338,23,26,16,0.4571,24,25,-1,-0.0479,0,0,-1,0.0291,0,0,-1,-0.0663,0,0],[4,3.9436,1,12,4,3.2438,2,5,32,0.0423,3,4,-1,0.0034,0,0,-1,-0.0722,0,0,15,1.4432,6,9,28,0.6784,7,8,-1,-0.0403,0,0,-1,0.001,0,0,7,-2.991,10,11,-1,0.0387,0,0,-1,-0.02,0,0,14,0.6118,13,20,12,42.332,14,17,18,0.3606,15,16,-1,0.0017,0,0,-1,-0.0504,0,0,18,0.1311,18,19,-1,-0.0868,0,0,-1,-0.0137,0,0,20,0.9448,21,24,13,0.8312,22,23,-1,-0.014,0,0,-1,0.0196,0,0,36,5.8364,25,26,-1,-0.0646,0,0,-1,0.0395,0,0],[37,30.946,1,12,4,3.2438,2,5,32,0.0423,3,4,-1,0.0034,0,0,-1,-0.071,0,0,15,2.0781,6,9,29,0.3065,7,8,-1,0.0368,0,0,-1,-0.0046,0,0,19,0.7546,10,11,-1,-0.015,0,0,-1,-0.0896,0,0,25,5.5,13,20,12,78.902,14,17,13,0.5623,15,16,-1,-0.021,0,0,-1,0.0719,0,0,14,0.9,18,19,-1,-0.0505,0,0,-1,0.0154,0,0,20,0.57,21,24,1,1.2233,22,23,-1,0.0774,0,0,-1,0.0016,0,0,5,8.3645,25,26,-1,0.0172,0,0,-1,-0.0979,0,0],[14,0.6118,1,16,34,0.1594,2,9,12,8.8722,3,6,18,0.0616,4,5,-1,0.012,0,0,-1,-0.0436,0,0,21,0.3966,7,8,-1,-0.0293,0,0,-1,0.0499,0,0,10,4.3224,10,13,7,17.172,11,12,-1,0.0071,0,0,-1,-0.0645,0,0,15,0.6557,14,15,-1,-0.0685,0,0,-1,-0.0199,0,0,20,0.9728,17,24,7,-11.086,18,21,22,12.83,19,20,-1,-0.0696,0,0,-1,-0.0024,0,0,15,2.1167,22,23,-1,0.0151,0,0,-1,-0.0439,0,0,20,0.9765,25,26,-1,-0.0253,0,0,-1,-0.1053,0,0],[18,0.4717,1,16,24,2.5425,2,9,36,4.8054,3,6,6,25.555,4,5,-1,-0.0414,0,0,-1,0.0552,0,0,13,0.9565,7,8,-1,0.0039,0,0,-1,0.0413,0,0,29,2.3581,10,13,10,-0.312,11,12,-1,-0.0378,0,0,-1,0.0202,0,0,4,30.82,14,15,-1,0.033,0,0,-1,-0.0508,0,0,34,0.141,17,24,20,0.4961,18,21,14,1.5426,19,20,-1,0.043,0,0,-1,-0.0398,0,0,12,5.4592,22,23,-1,-0.0529,0,0,-1,0.008,0,0,8,23.56,25,26,-1,-0.0654,0,0,-1,-0.0165,0,0],[37,16.454,1,16,18,0.4717,2,9,34,0.18605,3,6,29,0.31575,4,5,-1,0.0198,0,0,-1,-0.0173,0,0,0,0.0488,7,8,-1,-0.0369,0,0,-1,0.0222,0,0,5,-1.7268,10,13,34,0.0902,11,12,-1,0.0036,0,0,-1,-0.0665,0,0,20,0.3592,14,15,-1,0.0325,0,0,-1,-0.0479,0,0,17,1.1268,17,24,34,0.18505,18,21,25,8.5,19,20,-1,0.061,0,0,-1,-0.0069,0,0,28,0.4032,22,23,-1,-0.0245,0,0,-1,0.0273,0,0,25,4.5,25,26,-1,-0.0035,0,0,-1,-0.0733,0,0],[20,0.9765,1,16,28,0.4585,2,9,31,0.0,3,6,0,0.0488,4,5,-1,-0.0367,0,0,-1,0.007,0,0,23,0.0,7,8,-1,0.0337,0,0,-1,-0.0386,0,0,18,0.1697,10,13,4,99.129,11,12,-1,0.0291,0,0,-1,-0.0226,0,0,29,3.2877,14,15,-1,0.0043,0,0,-1,-0.0381,0,0,-1,-0.1006,0,0],[4,3.2438,1,12,32,0.0423,2,5,2,0.041,3,4,-1,0.0097,0,0,-1,-0.0052,0,0,7,2.3025,6,9,25,47.5,7,8,-1,-0.071,0,0,-1,0.0018,0,0,25,1.5,10,11,-1,0.0048,0,0,-1,-0.0125,0,0,20,0.9474,13,20,31,0.0,14,17,13,0.8312,15,16,-1,-0.0121,0,0,-1,0.0191,0,0,33,6.3775,18,19,-1,-0.0268,0,0,-1,0.0178,0,0,36,5.8364,21,24,7,3.3201,22,23,-1,0.0883,0,0,-1,-0.0982,0,0,35,0.5,25,26,-1,0.0585,0,0,-1,-0.0381,0,0],[18,0.4717,1,16,36,4.8054,2,9,11,2.6461,3,6,4,22.33,4,5,-1,-0.0757,0,0,-1,0.022,0,0,29,0.38375,7,8,-1,0.0173,0,0,-1,-0.0557,0,0,20,0.6541,10,13,16,0.8519,11,12,-1,-0.0238,0,0,-1,0.0072,0,0,20,0.8321,14,15,-1,0.0517,0,0,-1,0.004,0,0,34,0.141,17,22,23,0.4637,18,21,7,-0.5929,19,20,-1,-0.0206,0,0,-1,0.054,0,0,-1,-0.0234,0,0,29,0.2433,23,26,3,1.5244,24,25,-1,0.0479,0,0,-1,-0.0203,0,0,-1,-0.0667,0,0],[4,3.2438,1,10,25,47.5,2,9,32,0.0423,3,6,19,0.7132,4,5,-1,0.0094,0,0,-1,-0.0048,0,0,7,2.3025,7,8,-1,-0.0696,0,0,-1,-0.0066,0,0,-1,0.0012,0,0,9,-1.5889,11,18,15,0.8701,12,15,20,0.9065,13,14,-1,-0.0434,0,0,-1,0.0317,0,0,11,19.897,16,17,-1,-0.0326,0,0,-1,0.0522,0,0,25,6.5,19,22,20,0.9234,20,21,-1,0.0208,0,0,-1,-0.0298,0,0,33,5.5975,23,24,-1,-0.0383,0,0,-1,0.0213,0,0],[20,-0.0308,1,2,-1,-0.0782,0,0,37,16.454,3,10,17,-1.1111,4,7,7,-5.2933,5,6,-1,0.0045,0,0,-1,-0.0679,0,0,29,0.31575,8,9,-1,0.0233,0,0,-1,-0.006,0,0,25,5.5,11,14,29,3.6074,12,13,-1,0.0591,0,0,-1,-0.028,0,0,33,6.8007,15,16,-1,-0.0597,0,0,-1,0.0189,0,0],[20,-0.0308,1,2,-1,-0.0769,0,0,28,0.4585,3,10,17,-0.6667,4,7,8,-5.3445,5,6,-1,-0.0062,0,0,-1,-0.0548,0,0,9,0.1232,8,9,-1,-0.0232,0,0,-1,0.0069,0,0,23,0.8856,11,14,20,0.9474,12,13,-1,0.0065,0,0,-1,-0.0788,0,0,36,4.8054,15,16,-1,-0.0163,0,0,-1,0.0362,0,0],[4,3.2438,1,12,32,0.0423,2,5,2,0.041,3,4,-1,0.0097,0,0,-1,-0.0047,0,0,8,2.0355,6,9,25,47.5,7,8,-1,-0.0698,0,0,-1,0.0014,0,0,21,3.0179,10,11,-1,-0.0242,0,0,-1,0.013,0,0,24,2.5425,13,20,14,0.3837,14,17,18,0.0206,15,16,-1,0.0011,0,0,-1,-0.0973,0,0,13,0.9565,18,19,-1,-0.0017,0,0,-1,0.0328,0,0,29,2.3581,21,24,8,0.5775,22,23,-1,-0.0319,0,0,-1,0.0271,0,0,4,30.82,25,26,-1,0.0202,0,0,-1,-0.0468,0,0],[20,0.9765,1,16,14,0.6226,2,9,11,42.227,3,6,23,0.5603,4,5,-1,0.0068,0,0,-1,-0.0349,0,0,6,30.413,7,8,-1,-0.0745,0,0,-1,-0.0016,0,0,13,0.9352,10,13,5,7.9804,11,12,-1,0.0063,0,0,-1,-0.0285,0,0,16,1.625,14,15,-1,0.0221,0,0,-1,-0.0394,0,0,-1,-0.0925,0,0],[4,14.941,1,14,33,0.6686,2,7,15,0.7742,3,6,13,0.9122,4,5,-1,-0.0587,0,0,-1,-0.01,0,0,-1,-0.0699,0,0,18,0.0818,8,11,29,2.3581,9,10,-1,-0.0028,0,0,-1,0.0874,0,0,13,0.6771,12,13,-1,0.0244,0,0,-1,-0.0357,0,0,25,17.5,15,22,24,2.4381,16,19,14,0.5538,17,18,-1,-0.0406,0,0,-1,0.0262,0,0,4,30.342,20,21,-1,0.0262,0,0,-1,-0.0197,0,0,4,108.03,23,26,11,2.9097,24,25,-1,0.0357,0,0,-1,-0.0732,0,0,-1,0.0551,0,0],[17,0.978,1,16,14,0.6477,2,9,10,5.7887,3,6,12,8.5397,4,5,-1,-0.0287,0,0,-1,0.021,0,0,0,2.2216,7,8,-1,-0.0557,0,0,-1,-0.0093,0,0,8,-31.627,10,13,12,42.332,11,12,-1,-0.047,0,0,-1,0.026,0,0,17,-0.7143,14,15,-1,-0.0293,0,0,-1,0.0146,0,0,7,-5.1344,17,22,19,0.6876,18,21,10,-0.0903,19,20,-1,-0.0295,0,0,-1,0.0702,0,0,-1,-0.0462,0,0,22,3.3038,23,24,-1,0.0191,0,0,23,0.4688,25,26,-1,-0.0163,0,0,-1,-0.0626,0,0],[36,4.8925,1,14,20,0.8864,2,9,20,0.0143,3,6,29,0.83985,4,5,-1,-0.0942,0,0,-1,0.0279,0,0,8,1.3897,7,8,-1,-0.057,0,0,-1,0.0352,0,0,10,4.9491,10,11,-1,-0.1086,0,0,18,0.116,12,13,-1,0.0273,0,0,-1,-0.0453,0,0,18,0.4717,15,22,7,-12.256,16,19,25,5.5,17,18,-1,-0.0454,0,0,-1,0.0162,0,0,17,-1.0694,20,21,-1,-0.0445,0,0,-1,0.013,0,0,10,7.0668,23,26,7,2.571,24,25,-1,-0.0527,0,0,-1,0.0083,0,0,-1,-0.0693,0,0],[20,0.9474,1,16,20,0.6541,2,9,20,0.5418,3,6,20,0.4812,4,5,-1,-0.0063,0,0,-1,0.062,0,0,34,0.18605,7,8,-1,-0.0701,0,0,-1,0.008,0,0,36,4.2955,10,13,34,0.28235,11,12,-1,-0.0987,0,0,-1,0.0083,0,0,18,0.5477,14,15,-1,0.0311,0,0,-1,-0.0462,0,0,4,76.519,17,24,29,1.1209,18,21,11,28.413,19,20,-1,-0.093,0,0,-1,0.0493,0,0,18,0.3055,22,23,-1,0.0888,0,0,-1,-0.0159,0,0,-1,-0.1245,0,0],[37,16.454,1,16,31,0.0,2,9,20,0.1666,3,6,3,2.8845,4,5,-1,-0.0379,0,0,-1,0.0119,0,0,20,0.9474,7,8,-1,0.0113,0,0,-1,-0.0428,0,0,18,0.0167,10,13,8,0.0515,11,12,-1,-0.0107,0,0,-1,0.0424,0,0,23,0.0,14,15,-1,0.0463,0,0,-1,-0.0306,0,0,17,1.1268,17,24,34,0.18505,18,21,25,7.5,19,20,-1,0.0547,0,0,-1,-0.0062,0,0,15,0.2308,22,23,-1,-0.0671,0,0,-1,0.0114,0,0,27,0.4842,25,26,-1,0.0118,0,0,-1,-0.0794,0,0],[8,-31.627,1,10,12,43.919,2,9,26,1.4887,3,6,19,0.8782,4,5,-1,-0.0667,0,0,-1,0.0108,0,0,6,9.3952,7,8,-1,0.0141,0,0,-1,-0.0413,0,0,-1,0.0234,0,0,33,6.3775,11,18,29,3.6074,12,15,20,0.1,13,14,-1,-0.0403,0,0,-1,0.0091,0,0,20,0.2168,16,17,-1,0.0156,0,0,-1,-0.0438,0,0,28,0.2042,19,22,29,3.7749,20,21,-1,-0.0406,0,0,-1,0.0419,0,0,9,-1.0959,23,24,-1,-0.0022,0,0,-1,0.0435,0,0],[20,-0.0308,1,2,-1,-0.0735,0,0,20,0.9474,3,10,9,8.9898,4,7,3,2.2755,5,6,-1,0.0089,0,0,-1,-0.0214,0,0,15,2.0,8,9,-1,0.0308,0,0,-1,-0.0326,0,0,7,3.6624,11,14,14,1.3765,12,13,-1,0.0791,0,0,-1,-0.0156,0,0,36,5.8364,15,16,-1,-0.0868,0,0,-1,0.041,0,0],[4,3.2438,1,12,8,2.0355,2,7,31,0.5946,3,6,25,47.5,4,5,-1,-0.0669,0,0,-1,0.0015,0,0,-1,0.001,0,0,37,2.5903,8,9,-1,-0.0237,0,0,27,0.8721,10,11,-1,0.0203,0,0,-1,-0.006,0,0,17,0.978,13,20,7,-12.256,14,17,33,5.6732,15,16,-1,-0.0413,0,0,-1,0.0144,0,0,14,0.5538,18,19,-1,-0.0189,0,0,-1,0.0109,0,0,6,-0.9563,21,24,21,0.0116,22,23,-1,-0.0429,0,0,-1,0.0423,0,0,4,101.2,25,26,-1,-0.0522,0,0,-1,0.0194,0,0],[2,0.1024,1,14,23,0.4902,2,7,20,0.9294,3,6,7,-16.067,4,5,-1,-0.0466,0,0,-1,0.0116,0,0,-1,-0.0468,0,0,4,29.594,8,11,29,0.59965,9,10,-1,-0.0336,0,0,-1,0.0107,0,0,32,0.1939,12,13,-1,-0.0859,0,0,-1,-0.0013,0,0,25,17.5,15,22,24,2.593,16,19,14,0.3837,17,18,-1,-0.0839,0,0,-1,0.0312,0,0,29,0.7603,20,21,-1,0.0269,0,0,-1,-0.0325,0,0,12,3.8038,23,26,10,1.2772,24,25,-1,0.0727,0,0,-1,-0.0311,0,0,-1,-0.0771,0,0],[31,0.0,1,16,0,0.0488,2,9,29,1.1534,3,6,21,0.2222,4,5,-1,0.019,0,0,-1,-0.0625,0,0,5,4.1371,7,8,-1,0.0659,0,0,-1,-0.0434,0,0,26,0.8411,10,13,30,0.5,11,12,-1,0.0233,0,0,-1,-0.0613,0,0,5,1.3487,14,15,-1,0.0134,0,0,-1,-0.0136,0,0,11,18.074,17,20,24,1.378,18,19,-1,0.0294,0,0,-1,-0.0386,0,0,21,0.9205,21,24,15,0.8,22,23,-1,-0.0412,0,0,-1,0.0139,0,0,20,0.5349,25,26,-1,0.0592,0,0,-1,-0.0346,0,0],[4,3.2438,1,12,32,0.0423,2,5,31,0.512,3,4,-1,-0.0034,0,0,-1,0.0099,0,0,22,7.1563,6,9,6,-1.089,7,8,-1,0.009,0,0,-1,-0.0113,0,0,5,2.4316,10,11,-1,-0.0629,0,0,-1,-0.0023,0,0,17,0.978,13,20,37,15.066,14,17,29,0.31575,15,16,-1,0.0226,0,0,-1,-0.0057,0,0,34,0.18505,18,19,-1,0.039,0,0,-1,-0.0001,0,0,15,1.5862,21,24,33,3.1335,22,23,-1,-0.058,0,0,-1,-0.0176,0,0,5,1.1447,25,26,-1,0.0704,0,0,-1,-0.0194,0,0],[20,0.9728,1,10,20,-0.0308,2,3,-1,-0.0711,0,0,19,0.4317,4,7,25,13.5,5,6,-1,-0.0568,0,0,-1,0.0133,0,0,33,5.8714,8,9,-1,-0.0017,0,0,-1,0.0232,0,0,37,29.614,11,14,29,0.1269,12,13,-1,-0.0008,0,0,-1,-0.0808,0,0,-1,-0.0061,0,0],[20,0.9728,1,16,4,3.2438,2,9,32,0.0423,3,6,19,0.7132,4,5,-1,0.0098,0,0,-1,-0.0033,0,0,19,0.5412,7,8,-1,-0.0063,0,0,-1,-0.0615,0,0,8,-31.627,10,13,18,0.0472,11,12,-1,-0.0009,0,0,-1,-0.0482,0,0,36,4.8054,14,15,-1,-0.0183,0,0,-1,0.0064,0,0,35,0.5,17,20,12,5.6583,18,19,-1,-0.0287,0,0,-1,0.0185,0,0,6,-7.1432,21,22,-1,-0.0015,0,0,-1,-0.0821,0,0],[28,0.4585,1,14,8,-31.627,2,7,17,-0.7333,3,4,-1,0.0123,0,0,20,0.0878,5,6,-1,0.0135,0,0,-1,-0.0593,0,0,17,-0.6667,8,11,19,0.5623,9,10,-1,0.0042,0,0,-1,-0.0473,0,0,31,0.0,12,13,-1,0.0053,0,0,-1,-0.0233,0,0,23,0.8856,15,22,20,0.9352,16,19,7,-16.643,17,18,-1,-0.0448,0,0,-1,0.0104,0,0,1,0.8701,20,21,-1,-0.0815,0,0,-1,-0.0164,0,0,14,0.3837,23,24,-1,-0.064,0,0,33,1.0252,25,26,-1,-0.0191,0,0,-1,0.032,0,0],[19,0.4505,1,12,20,0.0575,2,7,1,2.1084,3,6,9,-2.04,4,5,-1,-0.0159,0,0,-1,0.0483,0,0,-1,-0.0237,0,0,15,1.6364,8,11,4,8.2279,9,10,-1,0.0101,0,0,-1,-0.0688,0,0,-1,0.0032,0,0,31,0.0,13,20,2,0.0,14,17,29,1.1534,15,16,-1,-0.0443,0,0,-1,0.012,0,0,12,65.071,18,19,-1,0.0129,0,0,-1,-0.0327,0,0,11,18.074,21,24,23,1.0237,22,23,-1,-0.0357,0,0,-1,0.0464,0,0,17,-0.039,25,26,-1,0.0321,0,0,-1,-0.0199,0,0],[17,0.978,1,16,14,0.4808,2,9,12,3.641,3,6,16,0.6404,4,5,-1,0.0098,0,0,-1,-0.0681,0,0,11,41.071,7,8,-1,0.0084,0,0,-1,-0.0435,0,0,15,1.7143,10,13,24,2.5425,11,12,-1,0.0205,0,0,-1,-0.0041,0,0,11,4.4628,14,15,-1,0.0257,0,0,-1,-0.0381,0,0,29,0.4289,17,20,2,0.5314,18,19,-1,-0.0748,0,0,-1,0.0042,0,0,15,1.5862,21,24,32,0.2943,22,23,-1,0.0189,0,0,-1,-0.0351,0,0,20,0.7913,25,26,-1,-0.007,0,0,-1,0.0807,0,0],[20,-0.0308,1,2,-1,-0.0694,0,0,36,4.8925,3,10,17,0.6623,4,7,20,0.5006,5,6,-1,0.0161,0,0,-1,-0.0474,0,0,32,0.4898,8,9,-1,-0.069,0,0,-1,0.0085,0,0,18,0.4717,11,14,1,1.1568,12,13,-1,-0.0033,0,0,-1,0.0184,0,0,29,0.27645,15,16,-1,0.0213,0,0,-1,-0.0545,0,0],[20,0.9474,1,16,4,18.919,2,9,36,5.065,3,6,27,1.3298,4,5,-1,-0.0406,0,0,-1,0.0169,0,0,37,0.7685,7,8,-1,-0.0417,0,0,-1,0.0196,0,0,5,3.8978,10,13,3,2.0708,11,12,-1,0.0558,0,0,-1,0.0066,0,0,29,2.3581,14,15,-1,0.0109,0,0,-1,-0.0284,0,0,35,0.5,17,24,23,0.5658,18,21,20,0.9675,19,20,-1,-0.0678,0,0,-1,0.0159,0,0,22,32.667,22,23,-1,-0.0235,0,0,-1,0.0708,0,0,24,0.0,25,26,-1,0.0032,0,0,-1,-0.0968,0,0],[14,0.4667,1,12,23,0.5726,2,9,1,1.0045,3,6,10,2.539,4,5,-1,0.0083,0,0,-1,-0.0448,0,0,18,0.2046,7,8,-1,0.0611,0,0,-1,-0.021,0,0,15,0.8657,10,11,-1,-0.0618,0,0,-1,0.0078,0,0,2,0.0993,13,20,5,7.9804,14,17,11,2.5949,15,16,-1,-0.0309,0,0,-1,0.0084,0,0,13,0.9621,18,19,-1,-0.0459,0,0,-1,0.0011,0,0,25,5.5,21,24,29,3.6074,22,23,-1,0.0325,0,0,-1,-0.0302,0,0,27,0.8068,25,26,-1,0.0191,0,0,-1,-0.0219,0,0],[4,2.7757,1,6,19,0.4404,2,5,18,0.389,3,4,-1,-0.0024,0,0,-1,0.0042,0,0,-1,-0.0608,0,0,19,0.4505,7,14,20,0.0575,8,11,11,9.5696,9,10,-1,-0.0219,0,0,-1,0.031,0,0,25,14.5,12,13,-1,-0.0586,0,0,-1,0.0121,0,0,31,0.0,15,18,2,0.0305,16,17,-1,-0.0171,0,0,-1,0.0109,0,0,8,2.3902,19,20,-1,-0.0263,0,0,-1,0.0042,0,0],[20,-0.0308,1,2,-1,-0.0678,0,0,20,0.9474,3,10,5,1.9976,4,7,21,0.0205,5,6,-1,-0.0295,0,0,-1,0.0208,0,0,29,0.65735,8,9,-1,0.0112,0,0,-1,-0.0179,0,0,7,3.6624,11,14,13,0.8249,12,13,-1,-0.0113,0,0,-1,0.0716,0,0,22,33.483,15,16,-1,-0.0945,0,0,-1,-0.0082,0,0],[20,0.9728,1,10,20,-0.0308,2,3,-1,-0.0665,0,0,9,8.9898,4,7,7,-11.086,5,6,-1,-0.0341,0,0,-1,0.0003,0,0,25,5.5,8,9,-1,0.0307,0,0,-1,-0.0085,0,0,37,29.614,11,16,29,0.1269,12,13,-1,-0.0006,0,0,6,-7.1432,14,15,-1,-0.0009,0,0,-1,-0.0756,0,0,-1,-0.0066,0,0],[20,0.9448,1,16,20,0.6584,2,9,20,0.5418,3,6,15,0.68,4,5,-1,-0.018,0,0,-1,0.0157,0,0,34,0.18605,7,8,-1,-0.0636,0,0,-1,0.0092,0,0,36,4.2955,10,13,32,0.5137,11,12,-1,-0.0895,0,0,-1,0.0286,0,0,22,9.869,14,15,-1,0.0481,0,0,-1,0.0053,0,0,4,77.924,17,24,29,1.1534,18,21,11,28.413,19,20,-1,-0.0732,0,0,-1,0.0527,0,0,37,3.7184,22,23,-1,-0.0089,0,0,-1,0.0791,0,0,-1,-0.1056,0,0],[28,0.6259,1,16,24,2.5425,2,9,20,0.1666,3,6,15,1.7143,4,5,-1,-0.0131,0,0,-1,-0.0574,0,0,4,52.5,7,8,-1,0.0031,0,0,-1,0.0428,0,0,29,0.87185,10,13,21,0.2923,11,12,-1,0.034,0,0,-1,-0.0086,0,0,20,0.0732,14,15,-1,0.0292,0,0,-1,-0.0316,0,0,33,1.0099,17,20,14,0.7455,18,19,-1,0.0349,0,0,-1,-0.0527,0,0,15,0.6709,21,24,13,0.9788,22,23,-1,-0.0222,0,0,-1,0.0214,0,0,7,-13.164,25,26,-1,-0.0176,0,0,-1,0.0437,0,0],[19,0.4317,1,12,16,2.9149,2,9,15,1.0682,3,6,34,0.1187,4,5,-1,-0.0003,0,0,-1,-0.065,0,0,37,4.6781,7,8,-1,-0.0341,0,0,-1,0.0125,0,0,3,2.3003,10,11,-1,-0.0183,0,0,-1,0.0385,0,0,33,5.8714,13,20,20,0.1,14,17,37,14.496,15,16,-1,-0.0457,0,0,-1,0.0341,0,0,7,-12.256,18,19,-1,-0.0308,0,0,-1,0.0046,0,0,29,0.6265,21,24,3,2.5162,22,23,-1,-0.055,0,0,-1,0.0061,0,0,5,2.8836,25,26,-1,0.0569,0,0,-1,0.0087,0,0],[20,-0.0308,1,2,-1,-0.065,0,0,15,2.1167,3,10,17,0.875,4,7,29,0.31575,5,6,-1,0.0262,0,0,-1,0.0003,0,0,25,4.5,8,9,-1,-0.0015,0,0,-1,-0.0411,0,0,11,3.8045,11,14,12,0.6294,12,13,-1,-0.0227,0,0,-1,0.0774,0,0,25,17.5,15,16,-1,-0.0124,0,0,-1,-0.0772,0,0],[5,-29.812,1,12,27,2.8763,2,9,17,0.978,3,6,16,2.5,4,5,-1,-0.0683,0,0,-1,-0.004,0,0,20,0.3463,7,8,-1,0.0385,0,0,-1,-0.0184,0,0,3,2.971,10,11,-1,0.0335,0,0,-1,-0.0059,0,0,17,0.978,13,20,33,5.6732,14,17,20,0.1,15,16,-1,-0.0312,0,0,-1,0.0032,0,0,25,1.5,18,19,-1,-0.0096,0,0,-1,0.0254,0,0,15,1.5862,21,24,20,0.861,22,23,-1,-0.0591,0,0,-1,-0.0154,0,0,29,0.4289,25,26,-1,-0.0172,0,0,-1,0.0675,0,0],[8,-31.627,1,10,5,29.049,2,9,5,0.7881,3,6,19,0.5449,4,5,-1,-0.0497,0,0,-1,-0.0016,0,0,8,-75.119,7,8,-1,0.0063,0,0,-1,-0.0634,0,0,-1,0.0323,0,0,17,-0.8333,11,18,7,-0.5929,12,15,12,-0.0585,13,14,-1,-0.0482,0,0,-1,0.0447,0,0,36,5.5681,16,17,-1,-0.0259,0,0,-1,-0.0823,0,0,15,0.6757,19,22,19,0.7749,20,21,-1,-0.0178,0,0,-1,0.0135,0,0,4,64.169,23,24,-1,0.003,0,0,-1,0.0458,0,0],[20,0.9474,1,16,5,1.9976,2,9,29,0.65735,3,6,8,0.6414,4,5,-1,-0.052,0,0,-1,0.0067,0,0,18,0.2046,7,8,-1,0.0448,0,0,-1,-0.0088,0,0,2,0.1152,10,13,29,2.3581,11,12,-1,-0.0043,0,0,-1,-0.0424,0,0,14,0.3837,14,15,-1,-0.0547,0,0,-1,0.011,0,0,35,0.5,17,22,4,85.314,18,21,29,1.073,19,20,-1,-0.0416,0,0,-1,0.0824,0,0,-1,-0.0781,0,0,23,2.9587,23,24,-1,-0.0892,0,0,2,0.1238,25,26,-1,0.0232,0,0,-1,-0.0235,0,0],[31,0.0,1,16,1,0.1401,2,9,16,0.8795,3,6,18,0.098,4,5,-1,-0.0554,0,0,-1,0.0174,0,0,29,1.1534,7,8,-1,-0.0209,0,0,-1,0.0703,0,0,13,0.9745,10,13,21,1.8333,11,12,-1,0.0056,0,0,-1,-0.0303,0,0,36,3.9913,14,15,-1,-0.0335,0,0,-1,0.0315,0,0,13,0.9997,17,22,3,2.0635,18,21,24,1.3105,19,20,-1,0.0706,0,0,-1,-0.0142,0,0,-1,-0.0542,0,0,31,0.096,23,24,-1,-0.0477,0,0,33,6.1885,25,26,-1,-0.0065,0,0,-1,0.0431,0,0],[20,-0.0308,1,2,-1,-0.0634,0,0,5,-29.812,3,10,18,0.0835,4,7,20,0.3463,5,6,-1,0.0425,0,0,-1,-0.0184,0,0,27,2.8763,8,9,-1,-0.0589,0,0,-1,0.019,0,0,17,0.875,11,14,5,1.9976,12,13,-1,0.0134,0,0,-1,-0.0021,0,0,20,0.7124,15,16,-1,-0.0563,0,0,-1,-0.0077,0,0],[20,0.9474,1,16,28,0.6259,2,9,5,1.9976,3,6,29,0.4289,4,5,-1,-0.0203,0,0,-1,0.0178,0,0,29,0.80915,7,8,-1,0.0047,0,0,-1,-0.0227,0,0,19,0.4962,10,13,31,0.0989,11,12,-1,-0.0435,0,0,-1,0.0035,0,0,25,16.5,14,15,-1,0.0255,0,0,-1,-0.0278,0,0,4,76.519,17,24,22,33.483,18,21,29,1.1534,19,20,-1,-0.0755,0,0,-1,0.0524,0,0,29,0.87185,22,23,-1,-0.016,0,0,-1,0.0669,0,0,-1,-0.099,0,0],[8,-31.627,1,10,12,42.332,2,9,26,1.4887,3,6,16,2.8,4,5,-1,-0.0557,0,0,-1,0.0133,0,0,16,1.1053,7,8,-1,-0.0244,0,0,-1,0.0274,0,0,-1,0.0259,0,0,17,-0.8333,11,18,7,-0.5929,12,15,19,0.7964,13,14,-1,0.0336,0,0,-1,-0.0398,0,0,4,42.951,16,17,-1,-0.0656,0,0,-1,-0.0049,0,0,4,6.565,19,22,8,4.4251,20,21,-1,-0.0386,0,0,-1,0.0229,0,0,20,0.9206,23,24,-1,0.0083,0,0,-1,-0.0217,0,0],[19,0.4226,1,12,17,-0.3833,2,7,18,0.3361,3,6,28,0.3666,4,5,-1,0.0557,0,0,-1,-0.0151,0,0,-1,-0.0417,0,0,18,0.4914,8,9,-1,-0.0629,0,0,16,0.6404,10,11,-1,0.0191,0,0,-1,-0.0169,0,0,31,0.0,13,20,13,0.9745,14,17,10,7.0668,15,16,-1,0.0107,0,0,-1,-0.0191,0,0,30,0.5,18,19,-1,0.0257,0,0,-1,-0.0457,0,0,23,0.0,21,24,5,-0.5925,22,23,-1,0.0803,0,0,-1,-0.0103,0,0,18,0.0225,25,26,-1,0.0167,0,0,-1,-0.0223,0,0],[4,2.7757,1,6,8,1.9651,2,3,-1,-0.0588,0,0,37,2.4647,4,5,-1,-0.0132,0,0,-1,0.0124,0,0,24,2.5425,7,14,18,0.1053,8,11,17,-0.8636,9,10,-1,-0.037,0,0,-1,0.0216,0,0,10,9.1714,12,13,-1,0.0018,0,0,-1,-0.0378,0,0,29,2.3581,15,18,2,0.0559,16,17,-1,-0.0163,0,0,-1,0.0166,0,0,4,30.82,19,20,-1,0.0189,0,0,-1,-0.0354,0,0],[36,4.8925,1,14,8,1.3897,2,7,37,10.616,3,6,29,3.7108,4,5,-1,-0.0632,0,0,-1,0.0136,0,0,-1,0.0173,0,0,20,0.8979,8,11,20,0.1082,9,10,-1,-0.0628,0,0,-1,0.0439,0,0,12,8.2471,12,13,-1,-0.0972,0,0,-1,0.0144,0,0,18,0.5217,15,22,5,1.9976,16,19,20,0.9474,17,18,-1,0.0236,0,0,-1,-0.0412,0,0,29,0.64525,20,21,-1,0.0123,0,0,-1,-0.0135,0,0,6,-1.2609,23,24,-1,-0.0672,0,0,29,0.7603,25,26,-1,0.0338,0,0,-1,-0.0536,0,0],[19,0.3945,1,10,20,0.0499,2,5,18,0.3361,3,4,-1,0.0312,0,0,-1,-0.0168,0,0,15,1.5172,6,7,-1,-0.0658,0,0,37,5.3068,8,9,-1,-0.0173,0,0,-1,0.0143,0,0,33,5.8714,11,18,20,0.1,12,15,37,14.496,13,14,-1,-0.0412,0,0,-1,0.0325,0,0,3,2.4529,16,17,-1,0.0106,0,0,-1,-0.0171,0,0,9,-4.8157,19,22,32,0.1479,20,21,-1,-0.0521,0,0,-1,0.0054,0,0,20,0.0732,23,24,-1,0.0565,0,0,-1,0.0127,0,0],[14,0.6477,1,14,11,42.227,2,9,12,8.2471,3,6,18,0.042,4,5,-1,0.021,0,0,-1,-0.0403,0,0,2,0.0214,7,8,-1,-0.0405,0,0,-1,0.0242,0,0,10,-3.1079,10,11,-1,0.0376,0,0,17,-0.5,12,13,-1,0.0348,0,0,-1,-0.0606,0,0,14,1.1852,15,22,2,0.2892,16,19,13,0.8312,17,18,-1,-0.0154,0,0,-1,0.0092,0,0,17,-0.7581,20,21,-1,-0.0245,0,0,-1,0.0492,0,0,33,0.9673,23,24,-1,-0.0622,0,0,19,0.8295,25,26,-1,0.0048,0,0,-1,-0.0352,0,0],[8,-31.627,1,12,11,43.251,2,9,26,1.1211,3,6,25,25.5,4,5,-1,-0.0586,0,0,-1,-0.0033,0,0,24,0.0,7,8,-1,0.0235,0,0,-1,-0.0248,0,0,2,0.0852,10,11,-1,-0.0186,0,0,-1,0.0495,0,0,14,0.6477,13,20,10,5.7887,14,17,12,8.5397,15,16,-1,-0.0196,0,0,-1,0.0183,0,0,34,0.1634,18,19,-1,0.0117,0,0,-1,-0.0484,0,0,25,6.5,21,24,7,-11.855,22,23,-1,-0.0364,0,0,-1,0.015,0,0,33,1.2061,25,26,-1,-0.0539,0,0,-1,-0.0001,0,0],[31,0.0,1,16,2,0.0,2,9,18,0.0564,3,6,27,4.8246,4,5,-1,-0.0566,0,0,-1,0.027,0,0,21,0.6267,7,8,-1,0.0515,0,0,-1,-0.0322,0,0,3,1.5917,10,13,36,5.047,11,12,-1,-0.0043,0,0,-1,0.0541,0,0,36,3.9913,14,15,-1,-0.0317,0,0,-1,0.0057,0,0,7,-6.8373,17,22,18,0.026,18,19,-1,0.0218,0,0,9,7.9567,20,21,-1,-0.066,0,0,-1,-0.0012,0,0,31,0.096,23,24,-1,-0.0443,0,0,1,1.1568,25,26,-1,-0.0134,0,0,-1,0.0184,0,0],[20,-0.0308,1,2,-1,-0.0616,0,0,20,0.9728,3,10,19,0.3945,4,7,10,-9.4443,5,6,-1,0.002,0,0,-1,-0.0541,0,0,29,3.8892,8,9,-1,0.0001,0,0,-1,0.0343,0,0,6,-7.1432,11,12,-1,-0.0003,0,0,0,2.6077,13,14,-1,-0.0654,0,0,-1,-0.0072,0,0],[4,2.7757,1,8,8,1.9651,2,3,-1,-0.0568,0,0,24,5.3889,4,5,-1,-0.0124,0,0,1,2.2175,6,7,-1,0.016,0,0,-1,-0.0029,0,0,5,-29.812,9,14,37,2.2821,10,11,-1,-0.0641,0,0,31,0.1976,12,13,-1,-0.0246,0,0,-1,0.0357,0,0,1,1.1568,15,18,32,0.183,16,17,-1,-0.0144,0,0,-1,0.0121,0,0,27,0.9484,19,20,-1,0.0182,0,0,-1,-0.0192,0,0],[20,-0.0308,1,2,-1,-0.0604,0,0,20,0.8321,3,10,34,0.09185,4,7,32,0.2288,5,6,-1,0.0538,0,0,-1,-0.0484,0,0,14,0.6477,8,9,-1,-0.0134,0,0,-1,0.0062,0,0,36,4.11,11,14,34,0.28935,12,13,-1,-0.0853,0,0,-1,0.0087,0,0,22,4.5194,15,16,-1,0.0469,0,0,-1,-0.0123,0,0],[17,1.3718,1,16,35,0.5,2,9,9,9.61,3,6,3,2.2755,4,5,-1,0.0085,0,0,-1,-0.0157,0,0,25,8.5,7,8,-1,0.0272,0,0,-1,-0.0167,0,0,25,14.5,10,13,24,0.0,11,12,-1,0.0045,0,0,-1,-0.0766,0,0,1,1.4906,14,15,-1,0.0631,0,0,-1,-0.0177,0,0,24,1.3859,17,22,25,31.5,18,21,20,0.9352,19,20,-1,-0.042,0,0,-1,0.0255,0,0,-1,0.05,0,0,6,-0.8192,23,26,21,0.0,24,25,-1,-0.0223,0,0,-1,0.014,0,0,-1,-0.0688,0,0],[20,-0.0308,1,2,-1,-0.0594,0,0,12,-16.98,3,10,36,3.6039,4,7,13,0.9621,5,6,-1,0.0657,0,0,-1,-0.0395,0,0,37,2.5314,8,9,-1,-0.071,0,0,-1,-0.0119,0,0,29,3.8892,11,14,8,-31.627,12,13,-1,-0.0343,0,0,-1,0.0012,0,0,20,0.0246,15,16,-1,0.1093,0,0,-1,0.0086,0,0],[20,0.9728,1,16,31,0.0,2,9,2,0.0,3,6,16,0.8795,4,5,-1,-0.0461,0,0,-1,0.0076,0,0,27,0.5089,7,8,-1,0.0165,0,0,-1,-0.0043,0,0,23,0.0,10,13,9,-4.185,11,12,-1,-0.0137,0,0,-1,0.0643,0,0,23,1.0019,14,15,-1,-0.0184,0,0,-1,0.0347,0,0,6,-7.1432,17,18,-1,-0.0001,0,0,29,0.1269,19,20,-1,0.0005,0,0,0,2.6077,21,22,-1,-0.0627,0,0,-1,-0.0067,0,0],[36,4.8925,1,16,20,0.5006,2,9,20,0.1082,3,6,21,0.2051,4,5,-1,0.038,0,0,-1,-0.0662,0,0,8,1.3897,7,8,-1,-0.0441,0,0,-1,0.0764,0,0,10,4.9491,10,13,34,0.18605,11,12,-1,-0.0863,0,0,-1,-0.0158,0,0,8,6.3013,14,15,-1,-0.0366,0,0,-1,0.0434,0,0,18,0.5217,17,24,6,6.3441,18,21,36,6.2261,19,20,-1,0.024,0,0,-1,-0.035,0,0,15,0.68,22,23,-1,-0.0144,0,0,-1,0.0066,0,0,29,0.27645,25,26,-1,0.0234,0,0,-1,-0.0539,0,0],[20,-0.0308,1,2,-1,-0.0582,0,0,19,0.3945,3,10,24,18.313,4,7,1,1.7915,5,6,-1,-0.0586,0,0,-1,-0.0008,0,0,16,1.4643,8,9,-1,-0.0196,0,0,-1,0.0224,0,0,33,5.8714,11,14,25,11.5,12,13,-1,0.0003,0,0,-1,-0.024,0,0,29,0.6265,15,16,-1,-0.0167,0,0,-1,0.0258,0,0],[4,18.919,1,12,37,0.7685,2,7,20,0.8119,3,4,-1,-0.0485,0,0,20,0.8361,5,6,-1,0.0758,0,0,-1,-0.0254,0,0,36,5.1002,8,11,20,0.1082,9,10,-1,-0.0673,0,0,-1,-0.007,0,0,-1,0.0153,0,0,25,17.5,13,20,4,30.342,14,17,29,1.2659,15,16,-1,0.0074,0,0,-1,0.0476,0,0,24,2.5154,18,19,-1,0.0177,0,0,-1,-0.0153,0,0,10,2.9393,21,24,22,8.1595,22,23,-1,0.0682,0,0,-1,-0.0415,0,0,15,1.4253,25,26,-1,0.0063,0,0,-1,-0.0825,0,0],[12,-10.295,1,12,37,1.4469,2,5,8,-75.119,3,4,-1,0.0039,0,0,-1,-0.0675,0,0,6,5.8266,6,9,36,3.6039,7,8,-1,0.0891,0,0,-1,0.0076,0,0,36,5.5009,10,11,-1,-0.0652,0,0,-1,0.0132,0,0,20,0.9474,13,20,5,1.9976,14,17,9,3.7763,15,16,-1,-0.0022,0,0,-1,0.0288,0,0,25,15.5,18,19,-1,-0.0002,0,0,-1,-0.0443,0,0,7,3.6624,21,24,36,5.4796,22,23,-1,0.0645,0,0,-1,-0.0145,0,0,5,1.8896,25,26,-1,-0.0754,0,0,-1,0.0013,0,0],[10,-5.9455,1,12,29,2.3581,2,7,34,0.0902,3,4,-1,0.0474,0,0,25,14.5,5,6,-1,-0.0646,0,0,-1,0.0293,0,0,7,-9.4691,8,9,-1,-0.0458,0,0,8,-10.071,10,11,-1,-0.0464,0,0,-1,0.081,0,0,15,0.6757,13,20,29,3.6074,14,17,9,-5.6025,15,16,-1,-0.0531,0,0,-1,0.0084,0,0,20,0.0088,18,19,-1,0.0532,0,0,-1,-0.0485,0,0,33,0.9112,21,24,11,23.125,22,23,-1,-0.037,0,0,-1,0.0382,0,0,18,0.0657,25,26,-1,0.023,0,0,-1,0.0004,0,0],[23,0.4688,1,12,7,19.21,2,7,8,-26.142,3,4,-1,-0.0377,0,0,5,6.2344,5,6,-1,0.0215,0,0,-1,-0.0009,0,0,34,0.179,8,9,-1,0.0153,0,0,4,46.014,10,11,-1,-0.0843,0,0,-1,-0.0228,0,0,18,0.0616,13,20,13,0.9529,14,17,33,1.9915,15,16,-1,-0.0399,0,0,-1,0.0055,0,0,1,1.1418,18,19,-1,-0.009,0,0,-1,0.0347,0,0,11,22.421,21,24,4,29.08,22,23,-1,-0.0081,0,0,-1,-0.0482,0,0,25,12.5,25,26,-1,0.0236,0,0,-1,-0.0436,0,0],[20,-0.0308,1,2,-1,-0.0572,0,0,17,1.3718,3,10,33,5.0353,4,7,3,2.4529,5,6,-1,0.0051,0,0,-1,-0.0159,0,0,4,21.238,8,9,-1,0.0362,0,0,-1,0.0051,0,0,4,7.146,11,14,8,-6.8981,12,13,-1,0.0524,0,0,-1,-0.0257,0,0,35,0.5,15,16,-1,-0.0567,0,0,-1,0.0198,0,0],[20,0.8321,1,16,20,0.6584,2,9,20,0.5418,3,6,20,0.4812,4,5,-1,-0.0032,0,0,-1,0.0505,0,0,29,0.66795,7,8,-1,0.0111,0,0,-1,-0.0674,0,0,1,0.1401,10,13,21,0.284,11,12,-1,0.0187,0,0,-1,-0.0609,0,0,5,-18.093,14,15,-1,-0.0436,0,0,-1,0.0395,0,0,36,4.11,17,20,32,0.5137,18,19,-1,-0.08,0,0,-1,0.0236,0,0,25,4.5,21,24,10,3.1853,22,23,-1,-0.0201,0,0,-1,0.0286,0,0,19,0.7206,25,26,-1,0.0128,0,0,-1,-0.0521,0,0],[14,0.4667,1,14,20,0.0878,2,9,23,0.1875,3,6,3,2.1118,4,5,-1,-0.0234,0,0,-1,0.0854,0,0,21,1.0933,7,8,-1,-0.0501,0,0,-1,0.0206,0,0,6,2.4109,10,11,-1,0.0027,0,0,29,0.39,12,13,-1,0.0094,0,0,-1,-0.0585,0,0,3,0.8618,15,20,18,0.1582,16,17,-1,-0.0542,0,0,9,0.5152,18,19,-1,-0.033,0,0,-1,0.0567,0,0,24,2.5425,21,24,4,42.951,22,23,-1,0.0008,0,0,-1,0.0284,0,0,5,16.637,25,26,-1,0.0004,0,0,-1,-0.0324,0,0],[22,4.6282,1,14,21,1.6296,2,9,36,5.8015,3,6,14,0.56,4,5,-1,-0.028,0,0,-1,0.0414,0,0,33,4.7668,7,8,-1,-0.0541,0,0,-1,0.018,0,0,18,0.0129,10,11,-1,0.0135,0,0,24,2.3131,12,13,-1,0.0072,0,0,-1,-0.0839,0,0,20,0.8995,15,22,37,12.587,16,19,12,85.289,17,18,-1,-0.0065,0,0,-1,0.0665,0,0,12,75.632,20,21,-1,0.0259,0,0,-1,-0.068,0,0,7,3.6624,23,24,-1,0.0429,0,0,22,10.932,25,26,-1,0.0037,0,0,-1,-0.0504,0,0],[19,0.4317,1,12,16,2.9149,2,9,20,0.0143,3,6,20,-0.0136,4,5,-1,-0.0093,0,0,-1,0.0275,0,0,14,2.625,7,8,-1,-0.0541,0,0,-1,0.0179,0,0,29,0.50505,10,11,-1,-0.0143,0,0,-1,0.0304,0,0,29,3.8892,13,20,23,0.5074,14,17,7,-16.067,15,16,-1,-0.041,0,0,-1,0.0095,0,0,1,1.1493,18,19,-1,-0.0207,0,0,-1,0.002,0,0,18,0.2046,21,24,12,-20.098,22,23,-1,-0.0292,0,0,-1,0.0629,0,0,19,0.7808,25,26,-1,-0.0542,0,0,-1,-0.0022,0,0],[4,2.7757,1,10,8,1.9651,2,3,-1,-0.0538,0,0,2,0.0491,4,7,37,1.2802,5,6,-1,-0.0028,0,0,-1,0.0135,0,0,12,1.78,8,9,-1,-0.0098,0,0,-1,0.0005,0,0,20,0.9765,11,18,24,2.5425,12,15,18,0.1053,13,14,-1,0.0135,0,0,-1,-0.0078,0,0,3,2.6165,16,17,-1,0.0025,0,0,-1,-0.0215,0,0,29,0.13395,19,20,-1,-0.0012,0,0,-1,-0.0585,0,0],[20,-0.0308,1,2,-1,-0.0556,0,0,20,0.5307,3,10,20,0.4812,4,7,9,8.8312,5,6,-1,-0.0077,0,0,-1,0.0195,0,0,7,-2.0091,8,9,-1,0.1045,0,0,-1,0.0158,0,0,20,0.6212,11,14,21,1.2029,12,13,-1,-0.0226,0,0,-1,-0.0862,0,0,20,0.8321,15,16,-1,0.0166,0,0,-1,-0.0106,0,0],[15,2.1167,1,16,26,1.5548,2,9,29,0.3065,3,6,8,2.1781,4,5,-1,-0.0163,0,0,-1,0.0367,0,0,19,0.7749,7,8,-1,-0.0133,0,0,-1,0.0066,0,0,5,9.0122,10,13,29,1.1534,11,12,-1,-0.0009,0,0,-1,0.0513,0,0,9,-4.185,14,15,-1,0.0266,0,0,-1,-0.0311,0,0,13,0.89,17,22,7,-4.0035,18,21,11,3.8045,19,20,-1,0.0867,0,0,-1,-0.0127,0,0,-1,-0.0276,0,0,4,46.738,23,24,-1,-0.0683,0,0,5,41.711,25,26,-1,0.0428,0,0,-1,-0.0588,0,0],[15,3.1579,1,16,19,0.4226,2,9,15,1.0682,3,6,32,0.0496,4,5,-1,0.003,0,0,-1,-0.0539,0,0,37,4.8644,7,8,-1,-0.0315,0,0,-1,0.0219,0,0,33,6.4795,10,13,20,0.1,11,12,-1,-0.0251,0,0,-1,0.0019,0,0,11,1.4828,14,15,-1,0.079,0,0,-1,0.012,0,0,34,0.28235,17,24,12,-9.9203,18,21,2,0.0824,19,20,-1,0.0215,0,0,-1,-0.0159,0,0,22,3.8318,22,23,-1,-0.0012,0,0,-1,-0.061,0,0,32,0.4204,25,26,-1,-0.025,0,0,-1,0.0471,0,0],[31,0.0,1,16,2,0.0305,2,9,29,1.1534,3,6,10,-1.787,4,5,-1,-0.0561,0,0,-1,-0.0143,0,0,7,-2.486,7,8,-1,0.046,0,0,-1,-0.0184,0,0,3,1.5917,10,13,9,0.2892,11,12,-1,-0.0181,0,0,-1,0.0519,0,0,13,0.9829,14,15,-1,-0.002,0,0,-1,0.0222,0,0,7,-7.5613,17,20,18,0.026,18,19,-1,0.0234,0,0,-1,-0.0531,0,0,23,0.0,21,24,37,0.6707,22,23,-1,-0.0116,0,0,-1,0.0631,0,0,31,0.0989,25,26,-1,-0.0428,0,0,-1,-0.0003,0,0],[10,-5.9455,1,12,5,-8.2598,2,7,29,2.3581,3,4,-1,-0.0222,0,0,9,-3.3432,5,6,-1,-0.0389,0,0,-1,0.0705,0,0,34,0.0902,8,9,-1,0.0419,0,0,25,14.5,10,11,-1,-0.068,0,0,-1,0.0242,0,0,32,0.1245,13,20,7,-3.1376,14,17,3,2.9501,15,16,-1,0.0299,0,0,-1,-0.0444,0,0,29,0.38375,18,19,-1,0.0153,0,0,-1,-0.0342,0,0,34,0.11415,21,24,20,0.6811,22,23,-1,-0.0069,0,0,-1,-0.0751,0,0,18,0.5477,25,26,-1,0.01,0,0,-1,-0.0431,0,0],[20,-0.0308,1,2,-1,-0.0542,0,0,5,-36.408,3,10,17,1.2706,4,7,27,3.0922,5,6,-1,-0.0544,0,0,-1,0.0109,0,0,18,0.0818,8,9,-1,0.0273,0,0,-1,-0.0094,0,0,17,-0.8333,11,14,7,-0.5929,12,13,-1,0.0192,0,0,-1,-0.0401,0,0,30,0.5,15,16,-1,0.004,0,0,-1,-0.0317,0,0],[15,0.6757,1,12,8,-5.3445,2,5,6,1.283,3,4,-1,0.0153,0,0,-1,-0.0592,0,0,11,44.506,6,9,36,4.6142,7,8,-1,-0.0297,0,0,-1,0.0121,0,0,23,0.0153,10,11,-1,0.0418,0,0,-1,-0.0452,0,0,4,64.169,13,20,20,0.5276,14,17,4,28.053,15,16,-1,0.0211,0,0,-1,-0.0087,0,0,20,0.6097,18,19,-1,-0.0531,0,0,-1,-0.0066,0,0,20,0.5349,21,24,17,-0.7581,22,23,-1,-0.0352,0,0,-1,0.07,0,0,37,4.1062,25,26,-1,-0.0493,0,0,-1,0.0328,0,0],[28,0.4585,1,14,5,5.7313,2,9,12,8.5397,3,6,24,1.9428,4,5,-1,0.0102,0,0,-1,-0.0202,0,0,23,0.6548,7,8,-1,0.0308,0,0,-1,-0.0119,0,0,0,1.1153,10,11,-1,-0.046,0,0,24,2.4926,12,13,-1,0.0066,0,0,-1,-0.0235,0,0,0,2.2404,15,20,29,0.31575,16,17,-1,0.0292,0,0,32,0.183,18,19,-1,-0.0193,0,0,-1,0.0091,0,0,3,3.0408,21,24,17,-0.0313,22,23,-1,0.0541,0,0,-1,0.0131,0,0,27,0.9484,25,26,-1,0.0203,0,0,-1,-0.0448,0,0],[20,0.9765,1,16,14,0.4667,2,9,23,0.1789,3,6,20,0.0878,4,5,-1,0.06,0,0,-1,-0.0213,0,0,15,0.8657,7,8,-1,-0.037,0,0,-1,0.0138,0,0,10,-5.9455,10,13,5,-8.0171,11,12,-1,0.0116,0,0,-1,-0.0517,0,0,34,0.18605,14,15,-1,-0.0012,0,0,-1,0.0134,0,0,34,0.0976,17,18,-1,0.0003,0,0,-1,-0.0586,0,0],[20,-0.0308,1,2,-1,-0.0531,0,0,20,0.8321,3,10,34,0.09185,4,7,5,9.765,5,6,-1,0.0604,0,0,-1,-0.0109,0,0,20,0.7716,8,9,-1,-0.0021,0,0,-1,0.0383,0,0,33,2.7283,11,14,10,3.7543,12,13,-1,-0.0434,0,0,-1,0.0008,0,0,22,9.9913,15,16,-1,0.0391,0,0,-1,-0.005,0,0],[4,2.7757,1,6,8,1.9651,2,3,-1,-0.0515,0,0,37,2.4647,4,5,-1,-0.0103,0,0,-1,0.0125,0,0,17,1.3718,7,14,19,0.5143,8,11,20,0.0608,9,10,-1,0.0207,0,0,-1,-0.0318,0,0,15,2.0,12,13,-1,0.0041,0,0,-1,-0.0201,0,0,15,1.8302,15,18,27,0.5663,16,17,-1,0.0024,0,0,-1,-0.0521,0,0,18,0.191,19,20,-1,0.0575,0,0,-1,-0.0084,0,0],[5,-36.408,1,12,17,1.2706,2,9,17,-0.7581,3,6,2,0.1343,4,5,-1,0.0251,0,0,-1,-0.0171,0,0,26,5.2214,7,8,-1,-0.0576,0,0,-1,0.0031,0,0,17,1.3718,10,11,-1,0.027,0,0,-1,-0.0097,0,0,5,1.9976,13,20,20,0.9448,14,17,29,0.65735,15,16,-1,-0.0088,0,0,-1,0.0211,0,0,4,68.144,18,19,-1,-0.0107,0,0,-1,-0.0843,0,0,25,15.5,21,24,24,2.5154,22,23,-1,0.0115,0,0,-1,-0.0114,0,0,27,0.8788,25,26,-1,0.044,0,0,-1,-0.0549,0,0],[23,0.4637,1,16,7,17.672,2,9,7,-11.855,3,6,7,-44.16,4,5,-1,0.0417,0,0,-1,-0.0318,0,0,8,-26.142,7,8,-1,-0.0391,0,0,-1,0.0166,0,0,24,1.9567,10,13,20,0.9065,11,12,-1,0.0456,0,0,-1,-0.0255,0,0,21,0.0976,14,15,-1,0.0428,0,0,-1,-0.0526,0,0,14,0.375,17,20,7,-0.5929,18,19,-1,-0.0058,0,0,-1,-0.0713,0,0,1,1.1493,21,24,26,1.5095,22,23,-1,-0.0266,0,0,-1,0.0104,0,0,27,0.9484,25,26,-1,0.0154,0,0,-1,-0.0242,0,0],[31,0.0,1,16,21,1.8333,2,9,20,0.172,3,6,15,0.5846,4,5,-1,-0.0432,0,0,-1,0.0026,0,0,13,0.8624,7,8,-1,-0.0021,0,0,-1,0.0192,0,0,7,-4.8348,10,13,24,5.3889,11,12,-1,0.0622,0,0,-1,-0.0217,0,0,19,0.8128,14,15,-1,-0.0154,0,0,-1,-0.0746,0,0,31,0.096,17,20,6,7.3492,18,19,-1,-0.0085,0,0,-1,-0.053,0,0,8,2.3902,21,24,32,0.1429,22,23,-1,-0.0393,0,0,-1,0.0016,0,0,20,0.5349,25,26,-1,0.0304,0,0,-1,-0.0127,0,0],[9,-13.928,1,12,15,0.9655,2,7,29,0.21245,3,4,-1,0.0196,0,0,33,17.103,5,6,-1,-0.0603,0,0,-1,0.0144,0,0,20,0.5418,8,11,7,-20.14,9,10,-1,0.0149,0,0,-1,0.1021,0,0,-1,-0.0179,0,0,25,6.5,13,20,8,-16.247,14,17,6,1.0163,15,16,-1,0.0132,0,0,-1,-0.0515,0,0,24,1.7355,18,19,-1,0.0228,0,0,-1,0.0002,0,0,7,-4.8348,21,24,5,-19.523,22,23,-1,-0.0392,0,0,-1,0.0252,0,0,36,6.057,25,26,-1,-0.0149,0,0,-1,-0.0747,0,0],[20,0.9765,1,16,31,0.0,2,9,21,1.8333,3,6,1,0.0498,4,5,-1,-0.0154,0,0,-1,0.0097,0,0,7,-4.8348,7,8,-1,0.0373,0,0,-1,-0.0256,0,0,7,-7.5613,10,13,19,0.8451,11,12,-1,-0.0506,0,0,-1,0.0102,0,0,31,0.096,14,15,-1,-0.0376,0,0,-1,0.003,0,0,32,0.1078,17,20,4,11.593,18,19,-1,0.0044,0,0,-1,-0.0042,0,0,-1,-0.057,0,0],[20,-0.0308,1,2,-1,-0.0522,0,0,20,0.5307,3,10,20,0.4812,4,7,16,0.6813,5,6,-1,-0.0257,0,0,-1,0.0044,0,0,16,1.5591,8,9,-1,0.0708,0,0,-1,-0.0167,0,0,20,0.6212,11,14,22,20.336,12,13,-1,-0.0603,0,0,-1,0.0033,0,0,36,4.2955,15,16,-1,-0.0636,0,0,-1,0.0082,0,0],[37,0.4233,1,14,25,1.5,2,7,12,38.702,3,6,20,0.8642,4,5,-1,-0.0464,0,0,-1,0.0131,0,0,-1,0.0551,0,0,6,2.2882,8,11,19,0.5623,9,10,-1,0.0179,0,0,-1,-0.0501,0,0,19,0.7991,12,13,-1,0.0408,0,0,-1,-0.0072,0,0,22,4.1818,15,20,20,0.0456,16,17,-1,-0.0565,0,0,3,2.2322,18,19,-1,0.0506,0,0,-1,-0.0072,0,0,35,0.5,21,24,28,0.6259,22,23,-1,-0.002,0,0,-1,0.015,0,0,15,1.2,25,26,-1,-0.0568,0,0,-1,0.0051,0,0],[20,-0.0308,1,2,-1,-0.051,0,0,15,2.3556,3,10,33,5.0353,4,7,30,0.5,5,6,-1,-0.0,0,0,-1,-0.0411,0,0,15,0.2625,8,9,-1,-0.0578,0,0,-1,0.0138,0,0,19,0.7756,11,14,9,39.592,12,13,-1,-0.0134,0,0,-1,0.0549,0,0,7,18.087,15,16,-1,-0.0761,0,0,-1,0.0063,0,0],[3,2.2086,1,12,32,0.0727,2,7,34,0.09185,3,4,-1,0.0329,0,0,33,0.7949,5,6,-1,0.0024,0,0,-1,-0.0504,0,0,7,-13.164,8,9,-1,-0.0418,0,0,4,19.712,10,11,-1,-0.0037,0,0,-1,0.0254,0,0,37,12.295,13,20,29,3.8892,14,17,15,0.4634,15,16,-1,-0.0443,0,0,-1,-0.0097,0,0,18,0.3113,18,19,-1,0.0653,0,0,-1,-0.0496,0,0,25,6.5,21,24,12,75.632,22,23,-1,0.0279,0,0,-1,-0.0643,0,0,19,0.8295,25,26,-1,-0.0041,0,0,-1,-0.0825,0,0],[17,1.3718,1,16,34,0.09185,2,9,20,0.7386,3,6,15,1.8621,4,5,-1,0.0549,0,0,-1,-0.032,0,0,32,0.0875,7,8,-1,0.0182,0,0,-1,-0.0667,0,0,32,0.1245,10,13,34,0.29155,11,12,-1,-0.0056,0,0,-1,-0.0634,0,0,0,0.0488,14,15,-1,-0.018,0,0,-1,0.0064,0,0,25,38.5,17,24,6,0.9268,18,21,13,0.6834,19,20,-1,0.0236,0,0,-1,-0.0171,0,0,1,0.7774,22,23,-1,0.0119,0,0,-1,-0.0619,0,0,19,0.6661,25,26,-1,0.05,0,0,-1,-0.0108,0,0],[20,0.9765,1,16,5,-33.928,2,9,16,0.3718,3,6,20,0.0732,4,5,-1,0.0337,0,0,-1,-0.0148,0,0,27,3.0922,7,8,-1,-0.0507,0,0,-1,0.0149,0,0,9,-13.928,10,13,15,0.9655,11,12,-1,-0.0397,0,0,-1,0.0806,0,0,25,6.5,14,15,-1,0.0034,0,0,-1,-0.0111,0,0,34,0.0976,17,18,-1,0.0008,0,0,-1,-0.054,0,0],[20,-0.0308,1,2,-1,-0.0498,0,0,10,7.7868,3,10,26,1.5548,4,7,2,0.1024,5,6,-1,-0.0095,0,0,-1,0.0128,0,0,1,1.5115,8,9,-1,0.0262,0,0,-1,-0.0224,0,0,13,0.9644,11,14,29,3.2877,12,13,-1,-0.0037,0,0,-1,-0.0385,0,0,6,39.819,15,16,-1,-0.0011,0,0,-1,0.0515,0,0],[19,0.3945,1,8,20,0.0499,2,5,21,1.1392,3,4,-1,0.0247,0,0,-1,-0.0135,0,0,3,3.3748,6,7,-1,-0.0545,0,0,-1,0.0066,0,0,10,-5.9455,9,16,5,-8.2598,10,13,20,0.57,11,12,-1,0.0425,0,0,-1,-0.0309,0,0,34,0.0902,14,15,-1,0.0408,0,0,-1,-0.055,0,0,31,0.0,17,20,3,1.5917,18,19,-1,0.0233,0,0,-1,0.0013,0,0,23,1.0019,21,22,-1,-0.0125,0,0,-1,0.0371,0,0],[4,2.7757,1,12,24,10.322,2,7,12,-44.408,3,6,25,0.5,4,5,-1,0.0018,0,0,-1,-0.0014,0,0,-1,-0.0481,0,0,4,2.2296,8,9,-1,-0.0117,0,0,9,-0.0901,10,11,-1,-0.0016,0,0,-1,0.0125,0,0,29,0.3065,13,20,15,1.7391,14,17,2,0.0417,15,16,-1,-0.0297,0,0,-1,0.0372,0,0,9,-8.3977,18,19,-1,0.0054,0,0,-1,-0.0658,0,0,5,2.1143,21,24,18,0.5477,22,23,-1,0.0098,0,0,-1,-0.0436,0,0,32,0.1245,25,26,-1,-0.0235,0,0,-1,0.0004,0,0],[20,0.8321,1,12,34,0.09185,2,5,10,12.995,3,4,-1,0.0525,0,0,-1,-0.0208,0,0,20,0.7716,6,9,8,-7.6541,7,8,-1,-0.0221,0,0,-1,0.002,0,0,29,0.5734,10,11,-1,-0.0252,0,0,-1,0.0682,0,0,12,-1.1718,13,20,10,-2.636,14,17,20,0.9065,15,16,-1,0.0221,0,0,-1,-0.0578,0,0,11,13.453,18,19,-1,0.0375,0,0,-1,-0.0264,0,0,21,0.7912,21,24,36,5.4,22,23,-1,0.0278,0,0,-1,-0.0319,0,0,2,0.214,25,26,-1,-0.0559,0,0,-1,0.0148,0,0],[22,4.6282,1,14,21,1.6296,2,9,3,2.4629,3,6,16,0.5882,4,5,-1,0.0696,0,0,-1,0.0215,0,0,7,11.635,7,8,-1,-0.0393,0,0,-1,0.0418,0,0,10,11.03,10,13,20,0.6779,11,12,-1,-0.0727,0,0,-1,0.0036,0,0,-1,0.0209,0,0,35,0.5,15,22,1,1.1159,16,19,27,1.1086,17,18,-1,-0.0128,0,0,-1,0.0088,0,0,26,2.4968,20,21,-1,0.0088,0,0,-1,-0.0459,0,0,20,0.9448,23,24,-1,0.001,0,0,24,0.0,25,26,-1,0.0065,0,0,-1,-0.0707,0,0],[23,0.4902,1,12,7,19.21,2,9,7,-11.855,3,6,20,0.029,4,5,-1,0.0492,0,0,-1,-0.033,0,0,32,0.2237,7,8,-1,0.0063,0,0,-1,0.0342,0,0,34,0.179,10,11,-1,0.0142,0,0,-1,-0.0388,0,0,18,0.0616,13,20,19,0.8283,14,17,13,0.9516,15,16,-1,-0.0037,0,0,-1,0.0359,0,0,7,-8.8763,18,19,-1,0.0407,0,0,-1,-0.0307,0,0,11,22.421,21,24,17,-0.7333,22,23,-1,0.0158,0,0,-1,-0.0244,0,0,25,12.5,25,26,-1,0.0219,0,0,-1,-0.04,0,0],[9,-13.928,1,12,27,0.0,2,5,32,0.2747,3,4,-1,-0.0441,0,0,-1,0.0114,0,0,33,4.905,6,9,15,0.9655,7,8,-1,-0.0044,0,0,-1,0.0933,0,0,23,0.1434,10,11,-1,-0.0285,0,0,-1,0.037,0,0,25,6.5,13,20,24,1.7355,14,17,2,0.0918,15,16,-1,-0.007,0,0,-1,0.0377,0,0,12,7.4413,18,19,-1,-0.0134,0,0,-1,0.0049,0,0,19,0.8001,21,24,3,3.4238,22,23,-1,0.0084,0,0,-1,-0.036,0,0,29,3.6074,25,26,-1,-0.0579,0,0,-1,0.0253,0,0],[15,0.6757,1,14,29,3.6074,2,9,20,0.117,3,6,37,14.496,4,5,-1,-0.0562,0,0,-1,0.0467,0,0,8,-13.775,7,8,-1,-0.0501,0,0,-1,0.0141,0,0,6,10.945,10,13,18,0.1103,11,12,-1,0.0558,0,0,-1,-0.0281,0,0,-1,-0.0491,0,0,20,0.5307,15,22,20,0.4723,16,19,34,0.1768,17,18,-1,-0.0108,0,0,-1,0.0223,0,0,16,1.5238,20,21,-1,0.073,0,0,-1,-0.0155,0,0,33,1.1136,23,24,-1,-0.0393,0,0,3,3.5058,25,26,-1,0.0067,0,0,-1,-0.0666,0,0],[19,0.4317,1,12,17,-0.3833,2,7,18,0.3361,3,6,28,0.3666,4,5,-1,0.0499,0,0,-1,-0.012,0,0,-1,-0.0338,0,0,14,2.625,8,11,20,0.0177,9,10,-1,0.003,0,0,-1,-0.056,0,0,-1,0.0188,0,0,33,5.0353,13,20,9,-13.928,14,17,27,0.1406,15,16,-1,-0.0202,0,0,-1,0.0768,0,0,25,6.5,18,19,-1,0.0006,0,0,-1,-0.0199,0,0,28,0.2042,21,24,29,3.7749,22,23,-1,-0.0342,0,0,-1,0.0342,0,0,12,0.9683,25,26,-1,0.0375,0,0,-1,0.0064,0,0],[4,2.7757,1,12,22,16.008,2,7,24,5.3889,3,4,-1,-0.0144,0,0,4,2.0225,5,6,-1,-0.0042,0,0,-1,0.0156,0,0,7,2.1147,8,9,-1,-0.0473,0,0,36,5.2051,10,11,-1,0.0022,0,0,-1,-0.0029,0,0,10,7.7868,13,20,26,1.6855,14,17,12,15.282,15,16,-1,-0.006,0,0,-1,0.0163,0,0,29,1.1534,18,19,-1,-0.0004,0,0,-1,0.0388,0,0,25,16.5,21,24,24,3.567,22,23,-1,0.0078,0,0,-1,-0.0181,0,0,17,-0.1,25,26,-1,-0.0637,0,0,-1,0.0008,0,0],[20,-0.0308,1,2,-1,-0.0484,0,0,31,0.0,3,10,6,-9.2714,4,7,13,0.7239,5,6,-1,0.0049,0,0,-1,-0.0515,0,0,0,0.8251,8,9,-1,-0.0124,0,0,-1,0.0068,0,0,21,1.8333,11,14,26,1.2394,12,13,-1,-0.0236,0,0,-1,0.0104,0,0,14,1.1714,15,16,-1,0.0314,0,0,-1,-0.0289,0,0],[37,0.4348,1,12,25,1.5,2,7,11,40.085,3,4,-1,-0.0378,0,0,22,22.781,5,6,-1,-0.0248,0,0,-1,0.0712,0,0,5,-10.86,8,9,-1,-0.0483,0,0,27,3.0922,10,11,-1,0.0247,0,0,-1,-0.023,0,0,3,1.7261,13,20,22,4.6282,14,17,20,0.1761,15,16,-1,-0.0184,0,0,-1,0.0719,0,0,20,0.856,18,19,-1,0.0158,0,0,-1,-0.0415,0,0,1,1.1568,21,24,32,0.222,22,23,-1,-0.0173,0,0,-1,0.014,0,0,27,0.9484,25,26,-1,0.0139,0,0,-1,-0.0159,0,0],[17,0.875,1,14,34,0.09185,2,7,15,1.8966,3,6,20,0.7386,4,5,-1,0.0536,0,0,-1,-0.0149,0,0,-1,-0.0354,0,0,19,0.5337,8,11,20,0.0608,9,10,-1,0.0169,0,0,-1,-0.0322,0,0,14,0.9221,12,13,-1,-0.0048,0,0,-1,0.0075,0,0,29,0.4289,15,20,9,-2.9547,16,17,-1,0.0076,0,0,2,0.5314,18,19,-1,-0.0718,0,0,-1,0.0057,0,0,6,12.253,21,24,9,7.1135,22,23,-1,-0.0107,0,0,-1,0.033,0,0,18,0.2375,25,26,-1,-0.0062,0,0,-1,-0.0575,0,0],[10,-5.9455,1,12,32,0.1206,2,7,5,-8.0171,3,6,20,0.5244,4,5,-1,0.0451,0,0,-1,-0.0323,0,0,-1,-0.029,0,0,34,0.0902,8,9,-1,0.0407,0,0,37,27.479,10,11,-1,-0.0514,0,0,-1,0.03,0,0,15,0.6757,13,20,4,74.993,14,17,8,-1.027,15,16,-1,-0.0239,0,0,-1,0.0086,0,0,29,2.3581,18,19,-1,0.0359,0,0,-1,-0.0473,0,0,4,64.169,21,24,19,0.8397,22,23,-1,0.0054,0,0,-1,-0.0257,0,0,20,0.2107,25,26,-1,0.0635,0,0,-1,0.017,0,0],[17,1.4432,1,14,3,0.8618,2,7,37,0.8249,3,4,-1,-0.0502,0,0,6,0.7559,5,6,-1,-0.0281,0,0,-1,0.0332,0,0,3,1.5917,8,11,20,0.1761,9,10,-1,-0.0281,0,0,-1,0.0239,0,0,14,0.9221,12,13,-1,-0.0081,0,0,-1,0.0047,0,0,13,0.7156,15,20,4,11.593,16,19,20,0.8119,17,18,-1,-0.008,0,0,-1,0.0591,0,0,-1,-0.0178,0,0,20,0.9352,21,24,23,0.437,22,23,-1,-0.0,0,0,-1,-0.0617,0,0,16,0.3178,25,26,-1,-0.0187,0,0,-1,0.0278,0,0],[23,0.5074,1,14,20,0.9474,2,9,5,7.9804,3,6,4,19.712,4,5,-1,-0.0042,0,0,-1,0.0212,0,0,13,0.9122,7,8,-1,-0.0334,0,0,-1,0.0072,0,0,36,6.1573,10,13,33,0.3886,11,12,-1,0.0171,0,0,-1,-0.0588,0,0,-1,0.023,0,0,14,0.375,15,20,9,-0.6898,16,17,-1,0.0025,0,0,6,-8.877,18,19,-1,0.0101,0,0,-1,-0.0702,0,0,23,0.8856,21,24,10,4.4792,22,23,-1,-0.0346,0,0,-1,0.0024,0,0,33,0.684,25,26,-1,-0.0382,0,0,-1,0.0072,0,0],[23,0.5074,1,16,7,11.895,2,9,8,17.276,3,6,13,0.9141,4,5,-1,-0.0001,0,0,-1,0.0227,0,0,17,-0.2159,7,8,-1,0.0199,0,0,-1,-0.0328,0,0,8,6.7185,10,13,9,-15.448,11,12,-1,0.0372,0,0,-1,-0.045,0,0,20,0.9065,14,15,-1,0.0306,0,0,-1,-0.019,0,0,28,0.4933,17,22,20,0.1761,18,19,-1,-0.0352,0,0,4,32.319,20,21,-1,0.0054,0,0,-1,-0.0208,0,0,33,1.0099,23,26,2,0.2335,24,25,-1,-0.0529,0,0,-1,0.0185,0,0,-1,0.0124,0,0],[15,3.4151,1,16,8,-31.627,2,9,11,43.251,3,6,3,3.3592,4,5,-1,-0.0386,0,0,-1,-0.0001,0,0,23,0.3236,7,8,-1,-0.0037,0,0,-1,0.0429,0,0,20,0.5307,10,13,20,0.4812,11,12,-1,-0.0001,0,0,-1,0.052,0,0,36,4.6142,14,15,-1,-0.0514,0,0,-1,0.0007,0,0,21,0.1957,17,24,0,1.8544,18,21,36,5.5977,19,20,-1,0.0402,0,0,-1,-0.0082,0,0,20,0.7553,22,23,-1,-0.0297,0,0,-1,0.0047,0,0,8,-33.089,25,26,-1,0.008,0,0,-1,-0.0601,0,0],[20,-0.0308,1,2,-1,-0.0471,0,0,1,1.1493,3,10,26,1.5548,4,7,32,0.2237,5,6,-1,-0.0155,0,0,-1,0.0159,0,0,5,9.765,8,9,-1,0.0264,0,0,-1,-0.0155,0,0,27,0.9484,11,14,18,0.0448,12,13,-1,0.0298,0,0,-1,0.0014,0,0,0,2.4662,15,16,-1,0.0032,0,0,-1,-0.0434,0,0],[11,18.074,1,14,12,1.0842,2,7,14,0.5143,3,4,-1,-0.0448,0,0,29,1.1534,5,6,-1,-0.0076,0,0,-1,0.0238,0,0,6,14.237,8,11,29,0.33235,9,10,-1,0.0186,0,0,-1,-0.0126,0,0,20,0.0649,12,13,-1,0.0552,0,0,-1,-0.0408,0,0,25,16.5,15,22,32,0.2237,16,19,14,0.9684,17,18,-1,-0.004,0,0,-1,0.0241,0,0,20,0.8147,20,21,-1,0.0465,0,0,-1,-0.0331,0,0,13,0.9756,23,26,33,14.276,24,25,-1,-0.0694,0,0,-1,0.0309,0,0,-1,0.0287,0,0],[19,0.3945,1,8,24,18.313,2,5,7,-56.269,3,4,-1,0.0076,0,0,-1,-0.0486,0,0,17,-0.1954,6,7,-1,0.0192,0,0,-1,-0.0134,0,0,29,3.8892,9,16,20,-0.0136,10,13,19,0.912,11,12,-1,-0.0541,0,0,-1,0.0121,0,0,11,18.074,14,15,-1,-0.0043,0,0,-1,0.0057,0,0,12,-25.18,17,18,-1,-0.0461,0,0,18,0.2046,19,20,-1,0.0536,0,0,-1,-0.043,0,0],[10,-6.3131,1,12,37,15.746,2,9,36,6.1641,3,6,32,0.0975,4,5,-1,0.0071,0,0,-1,-0.0545,0,0,33,0.7558,7,8,-1,0.0593,0,0,-1,-0.0077,0,0,34,0.1877,10,11,-1,0.0477,0,0,-1,-0.0304,0,0,3,2.1923,13,20,7,11.16,14,17,20,0.1,15,16,-1,-0.0273,0,0,-1,0.015,0,0,15,0.9146,18,19,-1,-0.0496,0,0,-1,0.0099,0,0,22,15.784,21,24,7,6.883,22,23,-1,-0.0356,0,0,-1,0.0106,0,0,10,6.1662,25,26,-1,0.0219,0,0,-1,-0.0011,0,0],[4,2.7757,1,12,8,1.9651,2,7,22,7.1563,3,6,0,1.7578,4,5,-1,-0.0039,0,0,-1,0.0035,0,0,-1,-0.0464,0,0,5,-0.9945,8,9,-1,-0.0056,0,0,37,1.7627,10,11,-1,-0.0023,0,0,-1,0.0128,0,0,29,0.3065,13,20,15,1.7391,14,17,1,0.3059,15,16,-1,-0.0246,0,0,-1,0.0301,0,0,3,1.3093,18,19,-1,0.0075,0,0,-1,-0.061,0,0,5,1.8896,21,24,21,0.0,22,23,-1,-0.0261,0,0,-1,0.0106,0,0,22,44.893,25,26,-1,-0.0129,0,0,-1,0.0078,0,0],[15,0.6757,1,14,8,-5.3445,2,7,6,1.283,3,6,13,0.857,4,5,-1,-0.0386,0,0,-1,0.0392,0,0,-1,-0.0485,0,0,12,43.919,8,11,20,0.9234,9,10,-1,0.0113,0,0,-1,-0.0296,0,0,13,0.9891,12,13,-1,-0.0571,0,0,-1,0.0182,0,0,11,22.421,15,20,4,74.993,16,19,4,31.797,17,18,-1,0.0028,0,0,-1,-0.0346,0,0,-1,0.04,0,0,25,17.5,21,24,32,0.1882,22,23,-1,0.0109,0,0,-1,0.0442,0,0,15,1.4253,25,26,-1,0.0299,0,0,-1,-0.0607,0,0],[37,0.4233,1,12,12,21.431,2,7,20,0.8005,3,6,27,1.6073,4,5,-1,-0.0406,0,0,-1,0.0082,0,0,-1,0.0249,0,0,20,0.202,8,9,-1,0.0437,0,0,36,5.6432,10,11,-1,-0.0332,0,0,-1,0.0328,0,0,3,1.7261,13,20,22,4.6282,14,17,20,0.1761,15,16,-1,-0.0175,0,0,-1,0.0637,0,0,20,0.7097,18,19,-1,0.0178,0,0,-1,-0.0243,0,0,33,3.4507,21,24,10,4.2292,22,23,-1,-0.0227,0,0,-1,-0.0008,0,0,18,0.1103,25,26,-1,0.0135,0,0,-1,-0.0061,0,0],[5,-36.408,1,12,17,1.2706,2,9,1,0.6177,3,6,9,1.9168,4,5,-1,-0.0096,0,0,-1,0.0118,0,0,32,0.4898,7,8,-1,-0.0497,0,0,-1,0.0061,0,0,17,1.3718,10,11,-1,0.026,0,0,-1,-0.0081,0,0,5,1.9976,13,20,29,0.66795,14,17,12,5.2935,15,16,-1,-0.0262,0,0,-1,0.0232,0,0,21,0.0205,18,19,-1,-0.0279,0,0,-1,0.0169,0,0,0,1.1026,21,24,15,0.9388,22,23,-1,-0.0459,0,0,-1,0.0181,0,0,22,44.893,25,26,-1,-0.0071,0,0,-1,0.015,0,0],[20,-0.0308,1,2,-1,-0.0454,0,0,3,0.8618,3,10,37,0.8249,4,7,16,1.9545,5,6,-1,-0.0511,0,0,-1,0.0068,0,0,18,0.1744,8,9,-1,-0.0172,0,0,-1,0.0427,0,0,6,9.0913,11,14,37,0.4608,12,13,-1,-0.019,0,0,-1,0.0098,0,0,1,1.1493,15,16,-1,-0.0093,0,0,-1,0.0081,0,0],[20,0.9728,1,16,23,0.5074,2,9,24,1.7614,3,6,26,0.8823,4,5,-1,0.05,0,0,-1,0.0049,0,0,5,16.637,7,8,-1,0.0059,0,0,-1,-0.0275,0,0,18,0.0616,10,13,19,0.8283,11,12,-1,0.0135,0,0,-1,-0.0179,0,0,17,-0.7333,14,15,-1,0.0176,0,0,-1,-0.0167,0,0,32,0.1078,17,20,21,0.5606,18,19,-1,-0.0038,0,0,-1,0.0055,0,0,37,29.614,21,24,6,-7.1432,22,23,-1,-0.0002,0,0,-1,-0.0489,0,0,-1,-0.003,0,0],[31,0.0,1,16,21,0.8026,2,9,14,0.6118,3,6,12,19.705,4,5,-1,0.0172,0,0,-1,-0.0397,0,0,25,4.5,7,8,-1,0.0203,0,0,-1,-0.0009,0,0,19,0.5725,10,13,20,0.0608,11,12,-1,0.0139,0,0,-1,-0.0445,0,0,7,-25.424,14,15,-1,0.0465,0,0,-1,-0.0057,0,0,7,-7.8034,17,20,18,0.026,18,19,-1,0.0222,0,0,-1,-0.0471,0,0,8,-8.019,21,24,5,12.871,22,23,-1,-0.0573,0,0,-1,0.0146,0,0,33,3.2408,25,26,-1,-0.0067,0,0,-1,0.0243,0,0],[20,0.5307,1,12,20,0.4812,2,7,16,0.6813,3,6,12,-5.521,4,5,-1,0.0269,0,0,-1,-0.0342,0,0,-1,0.0042,0,0,29,1.2659,8,9,-1,-0.0032,0,0,21,0.3487,10,11,-1,-0.025,0,0,-1,0.0945,0,0,20,0.6212,13,20,34,0.18605,14,17,22,19.701,15,16,-1,-0.0787,0,0,-1,-0.0011,0,0,8,-8.019,18,19,-1,-0.0549,0,0,-1,0.0336,0,0,25,6.5,21,24,36,4.6833,22,23,-1,-0.0494,0,0,-1,0.0173,0,0,22,29.409,25,26,-1,0.0048,0,0,-1,-0.0606,0,0],[3,0.8618,1,12,22,4.398,2,7,7,-2.2564,3,6,33,1.1005,4,5,-1,-0.0289,0,0,-1,0.0108,0,0,-1,0.0371,0,0,15,0.2473,8,9,-1,0.0202,0,0,20,0.029,10,11,-1,0.0242,0,0,-1,-0.0574,0,0,14,0.9221,13,20,32,0.2237,14,17,29,0.31575,15,16,-1,0.0139,0,0,-1,-0.0113,0,0,1,1.084,18,19,-1,0.0468,0,0,-1,-0.005,0,0,32,0.203,21,24,12,-1.691,22,23,-1,0.0364,0,0,-1,0.0053,0,0,18,0.3178,25,26,-1,0.0018,0,0,-1,-0.0408,0,0],[20,0.8321,1,14,20,0.7716,2,9,20,0.7161,3,6,20,0.6584,4,5,-1,-0.0021,0,0,-1,0.036,0,0,29,1.0238,7,8,-1,0.0032,0,0,-1,-0.0839,0,0,29,0.41875,10,11,-1,-0.0389,0,0,34,0.1519,12,13,-1,0.0774,0,0,-1,0.0064,0,0,29,1.1534,15,20,11,13.453,16,17,-1,-0.0359,0,0,25,4.5,18,19,-1,0.0427,0,0,-1,-0.0472,0,0,6,10.758,21,24,20,0.8822,22,23,-1,-0.0255,0,0,-1,0.0588,0,0,20,0.9352,25,26,-1,0.0087,0,0,-1,-0.075,0,0]]};
+  function judge(f) { let z = MODEL.b; for (const t of MODEL.t) { let i = 0; while (t[i] >= 0) i = 4 * (f[t[i]] <= t[i + 1] ? t[i + 2] : t[i + 3]); z += t[i + 1]; } return 1 / (1 + Math.exp(-z)); }
+  const lineKey = (o, f) => [o.l, o.r, f.l, f.r].map(v => v.toFixed(1)).join(), ready = (pre, o, f) => !!pre.cache && pre.cache.key === lineKey(o, f);
+  function pool(pre, origin, front) {
+    const c = candidates(pre, origin, front, { sens: 50 }), L = c.regions.map(r => { const { f, poly, kids, ...q } = r, p = judge(f); return { ...q, p, o: Math.log(p / (1.0001 - p)) - 7 * Math.max(0, 0.96 - q.solid) }; }).filter(r => r.solid > 0.68 && r.p > 0.04).sort((a, b) => b.o - a.o);
+    return pre.cache = { key: lineKey(origin, front), lanes: (c.lanes || []).map(l => ({ x: l.x, w: l.w })), L, ov: new Map() };
+  }
+  function segment(pre, origin, front, opt = {}) {
+    const { w, h } = pre, P = ready(pre, origin, front) ? pre.cache : pool(pre, origin, front);
+    if (opt.pool) return { regions: P.L, lanes: P.lanes };
+    const sens = opt.sens == null ? 50 : opt.sens, th = 1 / (1 + Math.exp((sens - 50) / 25)), out = [], L = P.L, lap = (i, j) => { const k = i < j ? i * 10000 + j : j * 10000 + i; let v = P.ov.get(k); if (v === undefined) P.ov.set(k, v = overlap(L[i], L[j]) / Math.min(L[i].area, L[j].area)); return v; };
+    for (let i = 0; i < L.length; i++) {
+      const r = L[i]; if (r.p < th || out.some(j => hit(L[j], r.cx, r.cy) || (hit(r, L[j].cx, L[j].cy) && lap(i, j) > 0.15))) continue; const rf = rfAt(r.cx, r.cy, origin, front, w), bh = r.y1 - r.y0 + 1; if (rf < -0.015 || rf > 1.01 || (rf < 0.025 && bh < h * 0.019)) continue; // chữ ghi chú, chấm chì trên vạch
+      if (out.every(j => lap(i, j) <= 0.3)) out.push(i);
+    }
+    // hai nửa của cùng một vết: có vùng gọn chứa cả hai, cùng màu, ở giữa không có trũng
+    const dc = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    for (let go = true; go;) { go = false; mm: for (const a of out) for (const b of out) { const A = L[a], B = L[b]; if (a === b || A.cy > B.cy || Math.abs(A.cx - B.cx) > 0.3 * Math.max(A.bw, B.bw) || B.y0 - A.y1 > h * 0.012 || dc(A.col, B.col) > 26) continue; const same = dc(A.col, B.col) <= 12;
+      const k = L.findIndex((q, i) => i !== a && i !== b && q.solid >= 0.975 && q.p > (same ? 0.04 : 0.12) && q.y1 - q.y0 < (same ? 4 : 1.45) * (q.x1 - q.x0) && lap(i, a) > 0.85 && lap(i, b) > 0.85 && q.area < 1.5 * (A.area + B.area) && q.area > 0.95 * (A.area + B.area)); if (k < 0 || out.some(j => j !== a && j !== b && lap(j, k) > 0.3)) continue;
+      out.splice(out.indexOf(a), 1); out.splice(out.indexOf(b), 1); out.push(k); go = true; break mm; } }
+    return { regions: out.map(i => ({ ...L[i], poly: polyOf(L[i].mask, w, h) })), lanes: P.lanes };
+  }
+
+  // làm đầy lỗ, làm mượt, tính tâm và đường bao
+  const STK = { a: new Int32Array(1 << 16) }, stackOf = n => STK.a.length >= n ? STK.a : (STK.a = new Int32Array(n * 2));
+  function biggest(m, W, H) { // giữ mảnh liên thông lớn nhất
+    const id = new Int32Array(W * H), st = stackOf(W * H + 4); let c = 0, bi = 0, bn = 0;
+    for (let s = 0; s < m.length; s++) { if (!m[s] || id[s]) continue; c++; let t = 0, k = 0; st[t++] = s; id[s] = c; while (t) { const i = st[--t], x = i % W; k++; if (x > 0 && m[i - 1] && !id[i - 1]) { id[i - 1] = c; st[t++] = i - 1; } if (x < W - 1 && m[i + 1] && !id[i + 1]) { id[i + 1] = c; st[t++] = i + 1; } if (i >= W && m[i - W] && !id[i - W]) { id[i - W] = c; st[t++] = i - W; } if (i < W * (H - 1) && m[i + W] && !id[i + W]) { id[i + W] = c; st[t++] = i + W; } } if (k > bn) { bn = k; bi = c; } }
+    if (c > 1) for (let i = 0; i < m.length; i++) if (id[i] !== bi) m[i] = 0; return m;
+  }
+  function finish(px, w, h, open) {
+    let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1; for (let k = 0; k < px.length; k++) { const i = px[k], x = i % w, y = (i / w) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    let sg = Math.max(1, h / 600); if (open) sg = Math.max(sg, Math.min(Math.min(x1 - x0, y1 - y0) * open, h / 90));
+    const p = open ? Math.ceil(sg * 3) + 2 : 3, W = x1 - x0 + 1 + 2 * p, H = y1 - y0 + 1 + 2 * p, m = new Uint8Array(W * H), out = new Uint8Array(W * H), st = stackOf(W * H + 4);
+    for (let k = 0; k < px.length; k++) { const i = px[k]; m[(((i / w) | 0) - y0 + p) * W + (i % w - x0 + p)] = 1; }
+    let t = 0; st[t++] = 0; out[0] = 1; while (t) { const i = st[--t], x = i % W; if (x > 0 && !out[i - 1] && !m[i - 1]) { out[i - 1] = 1; st[t++] = i - 1; } if (x < W - 1 && !out[i + 1] && !m[i + 1]) { out[i + 1] = 1; st[t++] = i + 1; } if (i >= W && !out[i - W] && !m[i - W]) { out[i - W] = 1; st[t++] = i - W; } if (i < W * (H - 1) && !out[i + W] && !m[i + W]) { out[i + W] = 1; st[t++] = i + W; } }
+    const F = new Float32Array(W * H); let raw = 0; const E = []; for (let y = 0; y < H; y++) { let a = -1, b = -1; for (let x = 0; x < W; x++) if (!out[y * W + x]) { F[y * W + x] = 1; raw++; if (a < 0) a = x; b = x; } if (a >= 0) E.push([a, y], [b, y]); }
+    const sm = blur(F, W, H, sg); for (let i = 0; i < m.length; i++) m[i] = sm[i] > 0.5 ? 1 : 0; if (open) biggest(m, W, H);
+    const r = measure(m, W, H, x0 - p, y0 - p, w, h); if (r && open) r.rawSolid = raw / (hullArea(E) + (x1 - x0 + y1 - y0) / 2); return r;
+  }
+  function measure(m, W, H, ox, oy, w, h) {
+    let n = 0, sx = 0, sy = 0, x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) { const X = x + ox, Y = y + oy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; n++; sx += X; sy += Y; if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y; }
+    if (!n) return null;
+    return { cx: sx / n, cy: sy / n, area: n, x0, x1, y0, y1, poly: polyOf({ m, W, H, ox, oy }, w, h), mask: { m, W, H, ox, oy } };
+  }
+  const polyOf = (k, w, h) => contour(k.m, k.W, k.H).map(([x, y]) => [Math.max(0, Math.min(w - 1, x + k.ox)), Math.max(0, Math.min(h - 1, y + k.oy))]);
+  function contour(m, W, H) { // dò biên Moore, lấy chu vi dài nhất
+    const on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[y * W + x]; let sx = -1, sy = -1;
+    outer: for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (m[y * W + x]) { sx = x; sy = y; break outer; }
+    if (sx < 0) return [];
+    const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], pts = []; let x = sx, y = sy, d = 6, g = 0;
+    do { pts.push([x, y]); let k = 0; for (; k < 8; k++) { const e = (d + 6 + k) % 8; if (on(x + D[e][0], y + D[e][1])) { x += D[e][0]; y += D[e][1]; d = e; break; } } if (k === 8) break; } while ((x !== sx || y !== sy) && ++g < 40000);
+    const st = Math.max(1, Math.round(pts.length / 160)), r = [], N = pts.length, q = Math.min(3, N >> 3);
+    for (let i = 0; i < N; i += st) { let a = 0, b = 0, c = 0; for (let j = -q; j <= q; j++) { const p = pts[(i + j + N) % N]; a += p[0]; b += p[1]; c++; } r.push([a / c, b / c]); }
+    return r;
+  }
+  function ellipse(x0, y0, x1, y1, w, h) {
+    const ax = Math.round(Math.min(x0, x1)), ay = Math.round(Math.min(y0, y1)), W = Math.max(5, Math.round(Math.abs(x1 - x0))), H = Math.max(5, Math.round(Math.abs(y1 - y0))), m = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = (x + 0.5) / W * 2 - 1, v = (y + 0.5) / H * 2 - 1; if (u * u + v * v <= 1) m[y * W + x] = 1; }
+    return measure(m, W, H, ax, ay, w, h);
+  }
+  // nét vẽ tay -> vùng: tự khép kín, nét chồng lên nhau vẫn tô đặc, bỏ phần vụn rời ra
+  function freehand(P, w, h) {
+    P = P.map(([x, y]) => [Math.max(0, Math.min(w - 1, x)), Math.max(0, Math.min(h - 1, y))]); if (P.length < 3) return null;
+    let len = 0, ax = 1e9, ay = 1e9, bx = -1, by = -1; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; len += Math.hypot(p[0] - q[0], p[1] - q[1]); ax = Math.min(ax, p[0]); bx = Math.max(bx, p[0]); ay = Math.min(ay, p[1]); by = Math.max(by, p[1]); });
+    const ox = Math.floor(ax) - 1, oy = Math.floor(ay) - 1, W = Math.ceil(bx) - ox + 2, H = Math.ceil(by) - oy + 2, m = new Uint8Array(W * H), px = [];
+    for (let y = 0; y < H; y++) { // tô theo dòng, quy tắc quấn khác 0
+      const Y = y + oy + 1e-3, X = []; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[j], b = P[i]; if ((a[1] <= Y) !== (b[1] <= Y)) X.push([a[0] + (Y - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), b[1] > a[1] ? 1 : -1]); }
+      X.sort((a, b) => a[0] - b[0]); let n = 0; for (let k = 0; k < X.length - 1; k++) { n += X[k][1]; if (n) for (let x = Math.max(0, Math.ceil(X[k][0] - ox)); x <= X[k + 1][0] - ox && x < W; x++) m[y * W + x] = 1; }
+    }
+    const seen = new Uint8Array(W * H); let big = [];
+    for (let s = 0; s < m.length; s++) { if (!m[s] || seen[s]) continue; const st = [s], cc = []; seen[s] = 1; while (st.length) { const i = st.pop(), x = i % W; cc.push(i); for (const [c, j] of [[x > 0, i - 1], [x < W - 1, i + 1], [i >= W, i - W], [i < W * (H - 1), i + W]]) if (c && m[j] && !seen[j]) { seen[j] = 1; st.push(j); } } if (cc.length > big.length) big = cc; }
+    if (big.length < 20 || 12.566 * big.length / (len * len) < 0.05) return null; // chấm nhỏ hoặc nét gạch, không phải một vòng khoanh
+    const k = new Uint8Array(W * H); for (const i of big) k[i] = 1;
+    return measure(k, W, H, ox, oy, w, h);
+  }
+  function shift(r, dx, dy, w, h) { // dời vùng, không cho ra khỏi ảnh; tính lại tâm, diện tích, đường bao
+    const k = r.mask, lim = (o, d, size, full) => Math.max(Math.min(0, o), Math.min(Math.max(full - size, o), o + Math.round(d)));
+    return measure(k.m, k.W, k.H, lim(k.ox, dx, k.W, w), lim(k.oy, dy, k.H, h), w, h);
+  }
+  function merge(rs, w, h) { // hợp các vùng; nối khe hở giữa chúng
+    const x0 = Math.min(...rs.map(r => r.x0)), x1 = Math.max(...rs.map(r => r.x1)), y0 = Math.min(...rs.map(r => r.y0)), y1 = Math.max(...rs.map(r => r.y1));
+    const pts = []; for (const r of rs) pts.push(...r.poly); pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), half = P => { const s = []; for (const p of P) { while (s.length > 1 && cr(s[s.length - 2], s[s.length - 1], p) <= 0) s.pop(); s.push(p); } s.pop(); return s; };
+    const hull = half(pts).concat(half(pts.slice().reverse())), W = x1 - x0 + 7, H = y1 - y0 + 7, m = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inPoly(hull, x + x0 - 3, y + y0 - 3)) m[y * W + x] = 1;
+    return measure(m, W, H, x0 - 3, y0 - 3, w, h);
+  }
+  function hit(r, x, y) { const k = r.mask, X = Math.round(x) - k.ox, Y = Math.round(y) - k.oy; return X >= 0 && Y >= 0 && X < k.W && Y < k.H && !!k.m[Y * k.W + X]; }
+  function inPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+
+  /* ---------- Rf và làn ---------- */
+  function rfAt(x, y, origin, front, w) { const o = yAt(origin, x, w), f2 = yAt(front, x, w); return (o - y) / (o - f2); }
+  function lanes(regs, w) {
+    if (!regs.length) return [];
+    const ws = regs.map(r => r.x1 - r.x0 + 1), mw = quant(ws, 0.5), s = regs.slice().sort((a, b) => a.cx - b.cx), L = [];
+    for (const r of s) { const l = L[L.length - 1]; if (l && r.cx - l.x < Math.max(0.5 * mw, w * 0.03)) { l.r.push(r); l.x = l.r.reduce((t, q) => t + q.cx, 0) / l.r.length; } else L.push({ x: r.cx, r: [r] }); }
+    return L;
+  }
+  return { toLab, blur, resize, warp, quad, findPlate, prepare, pool, ready, segment, ellipse, freehand, shift, merge, inPoly, hit, overlap, rfAt, yAt, lanes, quant };
+})();
+
+</script>
+<script>
+{
+'use strict';
+const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d'), view = $('view');
+const RES = 1000, SRC = 1800, SIG = '#ff5a36', MINE = '#ffe14d', tone = r => r.hand ? MINE : '#fff'; // trắng: app dò, vàng: người dùng vẽ hoặc gộp, cam: đang chọn
+const PHONE = matchMedia('(max-width:600px),(max-width:1024px) and (orientation:portrait)'), TOUCH = matchMedia('(pointer:coarse)'), body = document.body;
+if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); }; // Safari cũ
+const store = { get(k, d) { try { const v = localStorage.getItem('tlc.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('tlc.' + k, JSON.stringify(v)); } catch {} } };
+let items = [], cur = null, mode = 'sel', sel = null, hover = null, V = { z: 1, x: 0, y: 0 }, drag = null, crop = null, live = null, hide = false, uid = 1, W = 0, H = 0, dpr = 1, msgT = 0;
+$('mm').value = store.get('mm', '') || ''; $('all').checked = store.get('all', false);
+
+const say = (t, ms = 4200, busy) => { $('msg').textContent = t; $('msg').classList.toggle('busy', !!busy); $('msg').hidden = !t; clearTimeout(msgT); if (t && ms) msgT = setTimeout(() => $('msg').hidden = true, ms); };
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const pixels = c => { const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height); return { data: d.data, w: c.width, h: c.height }; };
+const rot90 = c => { const r = canvasOf(c.height, c.width), x = r.getContext('2d'); x.translate(c.height, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0); return r; };
+
+/* ---------- nạp ảnh ---------- */
+const shrink = (b, max = TOUCH.matches ? 1500 : SRC) => { const w = b.width || b.naturalWidth, h = b.height || b.naturalHeight, s = Math.min(1, max / Math.max(w, h)), c = canvasOf(Math.round(w * s), Math.round(h * s)), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close(); return c; };
+async function decode(f) { try { return await createImageBitmap(f); } catch { const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); return im; } finally { setTimeout(() => URL.revokeObjectURL(u), 2000); } } }
+async function source(it) { let c = it.canvas || shrink(await decode(it.file)); for (let i = 0; i < it.rot; i++) c = rot90(c); return c; } // ảnh gốc không giữ trong bộ nhớ, mở lại từ tệp
+function toItem(name, c, file) { const it = { id: uid++, name, file, canvas: file ? null : c, rot: 0, regs: null, names: [], undo: [], sens: 50, edited: false }; it.th = thumb(c); return it; }
+function thumb(s) { const t = canvasOf(104, 144), k = Math.max(104 / s.width, 144 / s.height); t.getContext('2d').drawImage(s, (104 - s.width * k) / 2, (144 - s.height * k) / 2, s.width * k, s.height * k); return t; }
+async function addFiles(fs) {
+  const a = [...fs].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|bmp|heic|heif)$/i.test(f.name)); if (!a.length) return;
+  stopLive(); sheet(false); let first = null, bad = 0;
+  for (let i = 0; i < a.length; i++) {
+    if (a.length > 1 && first && cur === first && first.regs) say(`Đang nạp ảnh ${i + 1}/${a.length}`, 0, true);
+    try { const c = shrink(await decode(a[i]), first ? 400 : undefined), it = toItem(a[i].name.replace(/\.[^.]+$/, ''), c, a[i]); items.push(it); if (!first) { first = it; await open(it, c); } else film(); } catch (e) { console.error(e); bad++; }
+  }
+  say(bad ? `${bad} tệp không đọc được. Ảnh HEIC của iPhone cần đổi sang JPG trước.` : '', bad ? 7000 : 0);
+  if (!bad && first && cur === first) note(first);
+}
+function film() {
+  const f = $('film'); f.hidden = items.length < 2 || !!live; f.textContent = '';
+  for (const it of items) { const b = document.createElement('button'); b.title = it.name; b.setAttribute('aria-label', it.name); b.setAttribute('aria-current', it === cur);
+    b.append(it.th); b.onclick = () => open(it); f.append(b); }
+}
+
+/* ---------- phân tích một ảnh ---------- */
+const JOBS = { // chạy trong luồng phụ để màn hình không bị đơ; không mở được luồng phụ thì chạy tại chỗ
+  open(d) { const c = d.corners || TLC.findPlate(d.px).corners, im = TLC.warp(d.px, c, d.res), pre = TLC.prepare(im); return { corners: c, img: { data: im.data, w: im.w, h: im.h }, lines: pre.lines, cache: TLC.pool(pre, pre.lines.origin, pre.lines.front) }; },
+  pool(d) { return TLC.pool(TLC.prepare(d.img), d.origin, d.front); },
+  live(d) { const p = TLC.findPlate(d.px), im = TLC.warp(d.px, p.corners, 480), pre = TLC.prepare(im), O = pre.lines.origin, F = pre.lines.front; return { w: im.w, h: im.h, o: { l: O.l, r: O.r }, f: { l: F.l, r: F.r }, regs: TLC.segment(pre, O, F, { sens: d.sens }).regions.map(({ mask, ...r }) => r) }; }
+};
+let wk = null, seq = 0; const wait = new Map();
+function worker() {
+  if (wk !== null) return wk;
+  try {
+    wk = new Worker(URL.createObjectURL(new Blob([$('core').textContent + `\nconst JOBS = {${Object.values(JOBS).map(String).join(',')}};\nonmessage = e => { const { id, op, d } = e.data; try { postMessage({ id, out: JOBS[op](d) }); } catch (x) { postMessage({ id, err: String(x) }); } };`], { type: 'text/javascript' })));
+    wk.onmessage = e => { const w = wait.get(e.data.id); if (!w) return; wait.delete(e.data.id); e.data.err ? w.no(new Error(e.data.err)) : w.ok(e.data.out); };
+    wk.onerror = () => { wk = false; for (const w of wait.values()) w.no(new Error('luồng phụ')); wait.clear(); };
+  } catch { wk = false; } return wk;
+}
+const local = (op, mk) => new Promise((ok, no) => setTimeout(() => { try { ok(JOBS[op](mk()[0])); } catch (e) { no(e); } }, 20));
+async function run(op, mk) { const k = worker(); if (!k) return local(op, mk); try { return await new Promise((ok, no) => { const id = ++seq, [d, move] = mk(); wait.set(id, { ok, no }); k.postMessage({ id, op, d }, move || []); }); } catch (e) { if (wk === false) return local(op, mk); throw e; } }
+async function rectify(it, src, corners) {
+  const r = await run('open', () => { const px = pixels(src); return [{ px, corners, res: RES }, [px.data.buffer]]; });
+  it.corners = r.corners; it.img = r.img; it.cv = canvasOf(r.img.w, r.img.h); it.cv.getContext('2d').putImageData(new ImageData(r.img.data, r.img.w, r.img.h), 0, 0);
+  const l = r.lines; it.pre = { w: r.img.w, h: r.img.h, cache: r.cache }; it.origin = { l: l.origin.l, r: l.origin.r }; it.front = { l: l.front.l, r: l.front.r }; it.okO = l.origin.found; it.okF = l.front.found; it.undo = []; it.edited = false;
+}
+async function detect(it) {
+  if (!TLC.ready(it.pre, it.origin, it.front)) { // vạch đã dời: dò lại từ đầu
+    const t = it.tk = (it.tk || 0) + 1; say('Đang dò lại…', 0, true); const c = await run('pool', () => [{ img: it.img, origin: it.origin, front: it.front }]); if (t !== it.tk) return false; it.pre.cache = c; say('', 0); if (!TLC.ready(it.pre, it.origin, it.front)) return false;
+  }
+  const hand = it.regs ? it.regs.filter(r => r.hand) : [];
+  it.regs = TLC.segment(it.pre, it.origin, it.front, { sens: it.sens }).regions.map(r => deco(it, r)).filter(r => !hand.some(m => under(r, m))).concat(hand);
+  it.edited = hand.length > 0; return true;
+}
+function deco(it, r) { // màu trung bình của vùng
+  const k = r.mask, d = it.img.data; let a = 0, b = 0, c = 0, n = 0;
+  for (let y = 0; y < k.H; y += 2) for (let x = 0; x < k.W; x += 2) if (k.m[y * k.W + x]) { const X = x + k.ox, Y = y + k.oy; if (X < 0 || Y < 0 || X >= it.img.w || Y >= it.img.h) continue; const p = (Y * it.img.w + X) * 4; a += d[p]; b += d[p + 1]; c += d[p + 2]; n++; }
+  n = n || 1; return { ...r, id: r.id || uid++, color: `rgb(${a / n | 0},${b / n | 0},${c / n | 0})` };
+}
+function ensure(it, src) { return it.regs ? Promise.resolve() : it.busy || (it.busy = (async () => { await rectify(it, src || await source(it)); await detect(it); })().finally(() => it.busy = null)); }
+async function open(it, src) {
+  if (live) stopLive(); crop = null; cur = it; sel = null; hover = null; setMode('sel'); film();
+  if (!it.regs) { ui(); draw(); say('Đang phân tích…', 0, true); try { await ensure(it, src); } catch (e) { console.error(e); if (cur === it) say('Không phân tích được ảnh này. Thử ảnh khác hoặc ảnh nhỏ hơn.', 7000); return; } if (cur !== it) return; say('', 0); note(it); }
+  $('sens').value = it.sens; fit(); film(); ui(); $('list').scrollTop = 0;
+}
+function note(it) {
+  if (!it.okO || !it.okF) say(`Chưa thấy rõ ${!it.okO && !it.okF ? 'hai vạch' : !it.okO ? 'vạch xuất phát' : 'vạch dung môi'}. Kéo vạch màu cam về đúng chỗ.`, 9000);
+}
+const rfOf = (it, r) => TLC.rfAt(r.cx, r.cy, it.origin, it.front, it.img.w);
+function info(it, r) {
+  const w = it.img.w, o = TLC.yAt(it.origin, r.cx, w), f = TLC.yAt(it.front, r.cx, w), k = +$('mm').value > 0 ? +$('mm').value / it.img.h : 0, u = v => k ? (v * k).toFixed(1) + ' mm' : Math.round(v) + ' px';
+  return { rf: (o - r.cy) / (o - f), a: u(o - r.cy), b: u(o - f), lo: (o - r.y1) / (o - f), hi: (o - r.y0) / (o - f), area: k ? (r.area * k * k).toFixed(1) + ' mm²' : r.area + ' px²' };
+}
+const num = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
+function lanesOf(it) { // làn đánh số từ trái, vùng đánh số từ vạch xuất phát lên
+  const L = TLC.lanes(it.regs, it.img.w);
+  L.forEach((l, i) => { const m = it.names.filter(n => Math.abs(n.x - l.x) < it.img.w * 0.045).sort((a, b) => Math.abs(a.x - l.x) - Math.abs(b.x - l.x))[0]; l.name = m ? m.name : `Làn ${i + 1}`; l.r.sort((a, b) => b.cy - a.cy); l.r.forEach((r, k) => { r.lane = l.name; r.no = k + 1; }); });
+  return L;
+}
+
+/* ---------- bảng bên phải ---------- */
+function ui() {
+  const it = cur, has = !!it && !!it.regs && !live && !crop;
+  $('empty').hidden = !!it || !!live; $('nav').hidden = !has || !it.regs.length; $('bar').hidden = !(has || crop || live); $('tEdit').hidden = !has; $('tCrop').hidden = !crop; $('tLive').hidden = !live;
+  for (const b of ['xCsv', 'xCopy', 'xPng']) $(b).disabled = !has; $('sens').disabled = !has && !live;
+  const r = live ? live.tr.find(t => t.id === sel) : has && it.regs.find(q => q.id === sel);
+  $('bDel').disabled = $('mMerge').disabled = !r; $('bUndo').disabled = !has || !it.undo.length;
+  const list = $('list'), rows = []; list.textContent = '';
+  if (has) {
+    const L = lanesOf(it), me = it.regs.filter(q => q.hand).length, key = document.createElement('div'); key.id = 'key';
+    for (const [c, t] of [['', `App tự dò: ${it.regs.length - me}`], ['me', `Bạn vẽ hoặc gộp: ${me}`]]) { const d = document.createElement('span'), i = document.createElement('i'); i.className = c; d.append(i, t); key.append(d); }
+    list.append(key);
+    for (const l of L) {
+      const h = document.createElement('div'); h.className = 'lane'; const inp = document.createElement('input'); inp.value = l.name; inp.setAttribute('aria-label', 'Tên làn'); const c = document.createElement('span'); c.textContent = `${l.r.length} vùng`; h.append(inp, c); list.append(h);
+      inp.onchange = () => { it.names = it.names.filter(n => Math.abs(n.x - l.x) >= it.img.w * 0.045); if (inp.value.trim()) it.names.push({ x: l.x, name: inp.value.trim().slice(0, 40) }); ui(); draw(); };
+      for (const q of [...l.r].reverse()) { const b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b'), s = document.createElement('span'); b.className = 'spot'; b.setAttribute('aria-pressed', q.id === sel); i.style.background = q.color; s.textContent = `vùng ${q.no}`; if (q.hand) { const e = document.createElement('em'); e.textContent = q.drawn ? 'tự vẽ' : 'đã gộp'; s.append(e); } n.textContent = num(rfOf(it, q)); b.append(i, s, n); b.onclick = () => { pick(q.id); reveal(q); sheet(false); }; list.append(b); if (q.id === sel) rows.push(b); }
+    }
+    if (!L.length) list.append('Chưa thấy vùng nào. Tăng độ nhạy, hoặc dùng Thêm vùng hay Bút vẽ.');
+  }
+  readout(r);
+  if (rows[0] && !PHONE.matches) rows[0].scrollIntoView({ block: 'nearest' });
+}
+function readout(r) {
+  $('rfv').classList.toggle('no', !r);
+  $('read').classList.toggle('none', !r); const dl = $('dl'), sub = t => $('sub').textContent = t; dl.textContent = ''; const row = (a, b) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; dl.append(t, d); };
+  if (live) { sub(r ? 'Rf cập nhật theo camera' : 'Canh cả bản nằm trong hình'); $('who').textContent = r ? `Đang theo dõi vùng ${r.id}` : live.tr.length ? `Đang theo dõi ${live.tr.length} vùng${PHONE.matches ? '' : '. Bấm vào vùng cần xem.'}` : 'Đang tìm vùng trong hình camera'; $('rfv').textContent = r ? num(r.rf) : '–'; return; }
+  if (crop && !live) { $('who').textContent = 'Căn 4 góc bản'; $('rfv').textContent = '–'; sub('Xoay sao cho chữ ghi chú đúng chiều'); return; }
+  if (!r) { sub(cur && cur.regs ? 'Chạm vào vùng để xem Rf' : 'Mở ảnh hoặc bật camera để bắt đầu'); $('who').textContent = cur && cur.regs ? PHONE.matches ? `${cur.regs.length} vùng` : `${cur.regs.length} vùng. Bấm vào vùng cần xem.` : 'Chưa chọn vùng'; $('rfv').textContent = '–'; return; }
+  const q = info(cur, r); $('who').textContent = `${r.lane}, vùng ${r.no}`; $('rfv').textContent = num(q.rf); $('rfv').classList.toggle('neg', q.rf < 0); sub(`Tâm ${String(q.a).replace(/ .*/, '')} / ${q.b}`);
+  row('Vạch xuất phát đến tâm vùng', q.a); row('Đến vạch dung môi', q.b); row('Rf mép dưới đến mép trên', `${num(q.lo)} – ${num(q.hi)}`); row('Diện tích', q.area);
+}
+// tấm kết quả trên điện thoại
+function sheet(v) { if (body.classList.contains('open') === v) return; body.classList.toggle('open', v); if (!v) $('side').scrollTop = 0; }
+{ const rd = $('read'), sd = $('side'); let s = null;
+  rd.addEventListener('pointerdown', e => { if (!PHONE.matches || e.target.closest('button')) return; s = { y: e.clientY, o: body.classList.contains('open'), d: 0 }; try { rd.setPointerCapture(e.pointerId); } catch {} });
+  rd.addEventListener('pointermove', e => { if (!s) return; s.d = e.clientY - s.y; if (Math.abs(s.d) < 6) return; const span = sd.offsetHeight - parseFloat(getComputedStyle($('main')).marginBottom); sd.classList.add('grab'); sd.style.transform = `translateY(${Math.max(0, Math.min(span, (s.o ? 0 : span) + s.d))}px)`; });
+  const end = e => { if (!s) return; const d = s.d, o = s.o; s = null; sd.classList.remove('grab'); sd.style.transform = ''; if (e.type === 'pointercancel') return; if (Math.abs(d) < 6) sheet(!o); else sheet(Math.abs(d) > 46 ? d < 0 : o); };
+  rd.addEventListener('pointerup', end); rd.addEventListener('pointercancel', end); for (const n of [rd, $('cv')]) n.addEventListener('touchmove', e => e.preventDefault(), { passive: false }); /* vuốt nhanh không tạo đà cuộn, khỏi mất lần chạm sau */ $('scrim').addEventListener('click', () => sheet(false)); }
+// đi lần lượt qua các vùng: từng làn từ trái sang phải, từ vạch xuất phát lên
+function step(d) { if (!cur || !cur.regs || !cur.regs.length || crop || live) return; const A = lanesOf(cur).flatMap(l => l.r), i = A.findIndex(r => r.id === sel), r = A[i < 0 ? (d > 0 ? 0 : A.length - 1) : (i + d + A.length) % A.length]; pick(r.id); reveal(r); }
+function reveal(r) { if (V.z <= V.fit * 1.05) return; const [x, y] = S(r.cx, r.cy); if (x < 40 || x > W - 40 || y < 40 || y > H - 40) { V.x += W / 2 - x; V.y += H / 2 - y; draw(); } }
+$('nPrev').onclick = () => step(-1); $('nNext').onclick = () => step(1);
+function pick(id) {
+  if (mode === 'merge' && sel && id && id !== sel) { const it = cur, a = it.regs.find(r => r.id === sel), b = it.regs.find(r => r.id === id); push(it); const m = deco(it, { ...TLC.merge([a, b], it.img.w, it.img.h), hand: true }); it.regs = it.regs.filter(r => r !== a && r !== b).concat(m); it.edited = true; sel = m.id; setMode('sel'); }
+  else if (!(mode === 'merge' && !id)) sel = id;
+  ui(); draw();
+}
+const push = it => { it.undo.push({ regs: it.regs.slice(), origin: { ...it.origin }, front: { ...it.front }, sens: it.sens, edited: it.edited }); if (it.undo.length > 60) it.undo.shift(); };
+function setHide(v) { // ẩn để soi ảnh gốc; vùng đang chọn vẫn hiện riêng một mình
+  hide = v; for (const b of ['bHide', 'lHide']) { $(b).querySelector('.l').textContent = v ? 'Hiện vùng' : 'Ẩn vùng'; $(b).querySelector('.s').textContent = v ? 'Hiện' : 'Ẩn'; $(b).classList.toggle('on', v); }
+  if (v) { sel = null; hover = null; if (mode === 'merge') setMode('sel'); }
+  ui(); draw(); say(v ? 'Đã ẩn các vùng. Bấm vào một vết để xem app đã khoanh vết đó chưa.' : '', v ? 5000 : 0);
+}
+function setMode(m) { mode = m; if ((m === 'add' || m === 'pen') && sel) { sel = null; ui(); draw(); } // bỏ chọn để ảnh không bị tối và nhãn Rf không che vết đang vẽ
+  $('mAdd').setAttribute('aria-pressed', m === 'add'); $('mPen').setAttribute('aria-pressed', m === 'pen'); $('mMerge').setAttribute('aria-pressed', m === 'merge'); cv.style.cursor = m === 'add' || m === 'pen' ? 'crosshair' : ''; if (drag && (drag.t === 'add' || drag.t === 'pen')) { drag = null; draw(); } if (m === 'merge') say('Bấm vùng thứ hai để gộp.', 0); else if (m === 'add') say('Kéo một hình bầu dục quanh vết.', 0); else if (m === 'pen') say('Giữ và khoanh một vòng quanh vết. Thả ra là vòng tự khép kín.', 0); else say('', 0); }
+
+/* ---------- vẽ ---------- */
+function size() { const r = view.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+const pic = () => crop ? crop.c : cur && cur.cv;
+function fit() {
+  const p = pic(); if (!p) return draw(); const s = W < 620, [L, R, t, b] = crop ? (s ? [26, 26, 58, 26] : [30, 30, 18, 72]) : s ? [46, 70, 16, 16] : [74, 96, 18, 18], k = Math.min((W - L - R) / p.width, (H - t - b) / p.height);
+  V = { z: k, x: L + (W - L - R - p.width * k) / 2, y: t + (H - t - b - p.height * k) / 2 }; V.fit = k; draw();
+}
+function zoom(f, x = W / 2, y = H / 2) { const z = Math.max(V.fit * 0.8, Math.min(V.fit * 12, V.z * f)), k = z / V.z; V.x = x - (x - V.x) * k; V.y = y - (y - V.y) * k; V.z = z; draw(); }
+const S = (x, y) => [V.x + x * V.z, V.y + y * V.z], I = (x, y) => [(x - V.x) / V.z, (y - V.y) / V.z];
+let rq = 0; const draw = () => { if (!rq && !live) rq = requestAnimationFrame(() => { rq = 0; paint(); loupe(); }); };
+function poly(c, P, f) { c.beginPath(); P.forEach((p, i) => { const q = f(p[0] + .5, p[1] + .5); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); }
+function tag(c, t, x, y, o = {}) { const s = o.s || 14; c.font = `600 ${s}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; const w = c.measureText(t).width + s * .8, h = s * 1.5; if (o.right) x -= w; c.fillStyle = o.bg || '#101213'; c.beginPath(); c.roundRect(x, y - h / 2, w, h, 3); c.fill(); c.fillStyle = o.fg || '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(t, x + s * .4, y + s * .06); }
+function outline(c, P, f, on, k = 1, col = '#fff') { poly(c, P, f); c.lineJoin = 'round'; c.strokeStyle = '#000c'; c.lineWidth = (on ? 5.5 : 3.4) * k; c.stroke(); c.strokeStyle = on ? SIG : col; c.lineWidth = (on ? 3 : col === MINE ? 2.2 : 1.4) * k; c.stroke(); }
+function dot(c, x, y, on, k = 1, col = '#fff') { c.beginPath(); c.arc(x, y, (on ? 5 : 3) * k, 0, 7); c.fillStyle = on ? SIG : col; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.2 * k; c.stroke(); }
+function paint() {
+  $('bFit2').hidden = !PHONE.matches || !pic() || !!live || Math.abs(V.z - V.fit) < V.fit * 0.04;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const p = pic(); if (!p) return;
+  g.imageSmoothingEnabled = V.z * dpr < 3; g.drawImage(p, V.x, V.y, p.width * V.z, p.height * V.z);
+  if (crop) return paintCrop(); const it = cur; if (!it.regs) return;
+  const w = it.img.w, s = it.regs.find(r => r.id === sel);
+  if (s && !hide) { g.save(); g.beginPath(); g.rect(V.x, V.y, p.width * V.z, p.height * V.z); s.poly.forEach((q, i) => { const a = S(q[0] + .5, q[1] + .5); i ? g.lineTo(...a) : g.moveTo(...a); }); g.closePath(); g.fillStyle = '#0005'; g.fill('evenodd'); g.restore(); }
+  for (const [k, t] of [['origin', 'Xuất phát'], ['front', 'Dung môi']]) {
+    const a = S(0, it[k].l), b = S(w - 1, it[k].r); g.beginPath(); g.moveTo(a[0] - 8, a[1]); g.lineTo(b[0] + 8, b[1]); g.strokeStyle = '#000a'; g.lineWidth = 4; g.stroke(); g.strokeStyle = SIG; g.lineWidth = 2; g.stroke();
+    for (const e of [a, b]) { g.beginPath(); g.arc(e[0] + (e === a ? -8 : 8), e[1], 6, 0, 7); g.fillStyle = SIG; g.fill(); g.strokeStyle = '#101213'; g.lineWidth = 1.5; g.stroke(); }
+    tag(g, t, Math.min(b[0] + (W < 620 ? 16 : 20), W - (W < 620 ? 62 : 84)), b[1], { s: W < 620 ? 11 : 13, bg: SIG, fg: '#15181a' });
+  }
+  // thước Rf
+  const x = Math.max(W < 620 ? 36 : 46, V.x - (W < 620 ? 18 : 22)), yo = S(0, it.origin.l)[1], yf = S(0, it.front.l)[1], Y = v => yo + (yf - yo) * v;
+  g.strokeStyle = '#8e979a'; g.fillStyle = '#c9cfd1'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, yo); g.lineTo(x, yf); for (let i = 0; i <= 20; i++) { g.moveTo(x, Y(i / 20)); g.lineTo(x - (i % 2 ? 4 : 8), Y(i / 20)); } g.stroke();
+  g.font = '13px Bahnschrift,"Segoe UI",system-ui,sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; const st = yo - yf < 240 ? 2 : 1; for (let i = 0; i <= 10; i += st) g.fillText((i / 10).toFixed(1), x - 12, Y(i / 10));
+  const shown = hide ? (s ? [s] : []) : it.regs;
+  for (const r of shown) { const v = rfOf(it, r); g.fillStyle = r === s ? SIG : tone(r); g.fillRect(x + 1, Y(v) - (r === s ? 1.5 : .75), r === s ? 12 : 7, r === s ? 3 : 1.5); }
+  for (const r of shown) if (r !== s) outline(g, r.poly, S, false, 1, tone(r)); if (s) outline(g, s.poly, S, true);
+  for (const r of shown) { const c = S(r.cx + .5, r.cy + .5); dot(g, c[0], c[1], r === s, 1, tone(r)); }
+  if (s) { const c = S(s.cx + .5, s.cy + .5), yy = Y(rfOf(it, s)); g.setLineDash([5, 4]); g.strokeStyle = SIG; g.lineWidth = 1.5; g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0], S(0, TLC.yAt(it.origin, s.cx, w))[1]); g.moveTo(x + 13, yy); g.lineTo(c[0] - 6, c[1]); g.stroke(); g.setLineDash([]); }
+  if ($('all').checked) for (const r of shown) if (r !== s) { const c = S(r.cx, r.cy); tag(g, num(rfOf(it, r)), c[0] + 7, c[1], { s: 12, ...(r.hand ? { bg: MINE, fg: '#15181a' } : {}) }); }
+  const h = !hide && !$('all').checked && it.regs.find(r => r.id === hover && r !== s); if (h) { const c = S(h.cx, h.cy); tag(g, 'Rf ' + num(rfOf(it, h)), c[0] + 10, c[1], { s: 14 }); }
+  if (s) { const c = S(s.x1, s.cy); tag(g, 'Rf ' + num(rfOf(it, s)), Math.min(c[0] + 8, W - 92), c[1], { s: 20, bg: '#fff', fg: '#15181a' }); }
+  if (drag && drag.t === 'pen') paintPen();
+  if (drag && drag.t === 'add') { const a = S(drag.a[0], drag.a[1]), b = S(drag.b[0], drag.b[1]); g.beginPath(); g.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, 0, 0, 7); g.strokeStyle = SIG; g.lineWidth = 2.5; g.stroke(); }
+}
+function loupe() { // kính lúp: ngón tay che mất chỗ đang kéo
+  if (!drag || !drag.touch || drag.t === 'pan' || drag.fx == null) return; let x = drag.fx, y = drag.fy;
+  if (drag.t === 'cor') [x, y] = S(...crop.p[drag.i]); else if (drag.t === 'line') { const w = cur.img.w, n = cur[drag.k]; x = drag.e === 'l' ? S(0, 0)[0] : drag.e === 'r' ? S(w - 1, 0)[0] : x; y = S(0, TLC.yAt(n, (x - V.x) / V.z, w))[1]; } else if (drag.t === 'move') { const r = cur.regs.find(q => q.id === drag.r.id); if (!drag.moved || !r) return; [x, y] = S(r.cx, r.cy); }
+  const R = 58, f = 2.1, s = 2 * R / f, cx = drag.fx < W / 2 ? W - R - 10 : R + 10, cy = R + 10; g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fillStyle = '#101213'; g.fill(); g.clip(); g.drawImage(cv, (x - s / 2) * dpr, (y - s / 2) * dpr, s * dpr, s * dpr, cx - R, cy - R, 2 * R, 2 * R); g.restore();
+  g.beginPath(); g.arc(cx, cy, R, 0, 7); g.strokeStyle = '#eef0f0'; g.lineWidth = 3; g.stroke(); g.beginPath(); g.moveTo(cx - 9, cy); g.lineTo(cx + 9, cy); g.moveTo(cx, cy - 9); g.lineTo(cx, cy + 9); g.strokeStyle = '#000'; g.lineWidth = 3; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke();
+}
+function paintPen() { // nét đang vẽ và đoạn sẽ tự khép
+  const P = drag.P.map(p => S(...p)); g.lineJoin = g.lineCap = 'round'; const path = () => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); };
+  if (P.length > 2) { path(); g.closePath(); g.fillStyle = '#ff5a3633'; g.fill(); } path(); g.strokeStyle = '#000b'; g.lineWidth = 5; g.stroke(); path(); g.strokeStyle = SIG; g.lineWidth = 2.5; g.stroke();
+  const a = P[0], b = P[P.length - 1]; g.setLineDash([5, 5]); g.beginPath(); g.moveTo(...b); g.lineTo(...a); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); g.setLineDash([]); g.lineCap = 'butt';
+}
+function paintCrop() { const P = crop.p.map(p => S(...p)); g.beginPath(); g.rect(V.x, V.y, crop.c.width * V.z, crop.c.height * V.z); P.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fillStyle = '#000a'; g.fill('evenodd'); g.beginPath(); P.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.strokeStyle = SIG; g.lineWidth = 2; g.stroke(); for (const p of P) { g.beginPath(); g.arc(p[0], p[1], 10, 0, 7); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = SIG; g.lineWidth = 4; g.stroke(); } }
+
+/* ---------- chuột và cảm ứng ---------- */
+const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+function regAt(x, y) { const [u, v] = I(x, y); const s = cur.regs.find(r => r.id === sel); if (s && s.drawn && TLC.hit(s, u, v)) return s; // đang chọn vùng tự vẽ thì ưu tiên nó, kể cả khi nằm đè lên vùng khác
+  let b = null; for (const r of cur.regs) if (TLC.hit(r, u, v) && (!b || (r.hand && !b.hand) || (!!r.hand === !!b.hand && r.area < b.area))) b = r; if (b) return b; let d = (finger ? 24 : 14) / V.z; for (const r of cur.regs) { const q = Math.hypot(r.cx - u, r.cy - v); if (q < d) { d = q; b = r; } } return b; }
+let finger = false; // lần chạm gần nhất là ngón tay: nới vùng bắt
+function lineAt(x, y) { const w = cur.img.w, hr = finger ? 27 : 15, hb = finger ? 11 : 6; for (const k of ['front', 'origin']) { const a = S(0, cur[k].l), b = S(w - 1, cur[k].r); if (Math.hypot(x - a[0] + 8, y - a[1]) < hr) return { k, e: 'l' }; if (Math.hypot(x - b[0] - 8, y - b[1]) < (finger ? 20 : 15)) return { k, e: 'r' }; if (x > Math.min(b[0] + 14, W - (W < 620 ? 64 : 86)) && Math.abs(y - b[1]) < (finger ? 24 : 14)) return { k, e: 'lr' }; if (x > a[0] && x < b[0] && Math.abs(y - (a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]))) < hb && !regAt(x, y)) return { k, e: 'lr' }; } return null; }
+const canMove = r => !!r && r.drawn && mode === 'sel' && (!hide || r.id === sel); // chỉ vùng tự vẽ, và đang nhìn thấy
+const pts = new Map(); let pinch = null, tap = null;
+const two = () => { const [a, b] = [...pts.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }; };
+cv.addEventListener('pointerdown', e => {
+  const [x, y] = at(e); finger = e.pointerType === 'touch'; try { cv.setPointerCapture(e.pointerId); } catch {} if (e.isPrimary) pts.clear(); pts.set(e.pointerId, [x, y]); sheet(false); if (!$('msg').classList.contains('busy')) $('msg').hidden = true;
+  if (live) return tapLive(x, y); if (!pic()) return;
+  if (pts.size === 2) { if (drag && drag.t === 'line') { cur[drag.k] = drag.o; cur.undo.pop(); ui(); } else if (drag && drag.t === 'move' && drag.moved) undo(); drag = null; pinch = two(); tap = null; draw(); return; } if (pts.size > 2) return; // hai ngón: chụm và dời
+  if (crop) { let b = 0, d = 1e9; crop.p.forEach((p, i) => { const q = S(...p), z = Math.hypot(q[0] - x, q[1] - y); if (z < d) { d = z; b = i; } }); drag = d < 44 ? { t: 'cor', i: b, dx: crop.p[b][0] - I(x, y)[0], dy: crop.p[b][1] - I(x, y)[1] } : { t: 'pan', x, y, vx: V.x, vy: V.y }; return; }
+  if (!cur.regs) return;
+  if (mode === 'add') { drag = { t: 'add', a: I(x, y), b: I(x, y) }; return; }
+  if (mode === 'pen') { drag = { t: 'pen', P: [I(x, y)], x, y }; say('', 0); return; }
+  const l = mode === 'sel' && lineAt(x, y); if (l) { push(cur); drag = { t: 'line', ...l, y, o: { ...cur[l.k] } }; return; }
+  const r = regAt(x, y);
+  drag = canMove(r) ? { t: 'move', x, y, r } : { t: 'pan', x, y, vx: V.x, vy: V.y, r };
+});
+cv.addEventListener('pointermove', e => {
+  const [x, y] = at(e); if (pts.has(e.pointerId)) pts.set(e.pointerId, [x, y]); if (live || !pic()) return;
+  if (pts.size === 2) { const n = two(); if (pinch) { V.x += n.x - pinch.x; V.y += n.y - pinch.y; zoom(n.d / (pinch.d || 1), n.x, n.y); } pinch = n; return; }
+  if (drag) { drag.touch = e.pointerType !== 'mouse'; drag.fx = x; drag.fy = y; }
+  if (!drag) { if (!crop && cur.regs) { const l = mode === 'sel' && lineAt(x, y), r = !l && regAt(x, y), h = r ? r.id : null; cv.style.cursor = mode === 'add' || mode === 'pen' ? 'crosshair' : l ? 'ns-resize' : canMove(r) ? 'move' : r && !hide ? 'pointer' : ''; if (h !== hover) { hover = h; draw(); } } return; }
+  if (drag.t === 'cor') { const q = I(x, y), c = crop.c; crop.p[drag.i] = [Math.max(0, Math.min(c.width - 1, q[0] + drag.dx)), Math.max(0, Math.min(c.height - 1, q[1] + drag.dy))]; }
+  else if (drag.t === 'add') drag.b = I(x, y);
+  else if (drag.t === 'pen') { const es = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const c of es.length ? es : [e]) { const [u, v] = at(c); if (Math.hypot(u - drag.x, v - drag.y) >= 1.5) { drag.P.push(I(u, v)); drag.x = u; drag.y = v; } } }
+  else if (drag.t === 'line') { const d = (y - drag.y) / V.z, o = drag.o, h = cur.img.h, c = v => Math.max(0, Math.min(h - 1, v)), n = { l: drag.e !== 'r' ? c(o.l + d) : o.l, r: drag.e !== 'l' ? c(o.r + d) : o.r }, other = drag.k === 'front' ? cur.origin : cur.front, sg = drag.k === 'front' ? 1 : -1; if ((other.l - n.l) * sg > h * .05 && (other.r - n.r) * sg > h * .05) { cur[drag.k] = n; drag.moved = true; ui(); } }
+  else if (drag.t === 'move') {
+    if (!drag.moved && Math.hypot(x - drag.x, y - drag.y) > (finger ? 9 : 4)) { push(cur); drag.moved = true; sel = drag.r.id; cv.style.cursor = 'grabbing'; say('', 0); }
+    if (drag.moved) { const o = drag.r, q = { ...o, ...TLC.shift(o, (x - drag.x) / V.z, (y - drag.y) / V.z, cur.img.w, cur.img.h) }; cur.regs = cur.regs.map(t => t.id === o.id ? q : t); ui(); }
+  }
+  else if (drag.t === 'pan') { if (Math.hypot(x - drag.x, y - drag.y) > (finger ? 9 : 5)) drag.moved = true; if (drag.moved) { V.x = drag.vx + x - drag.x; V.y = drag.vy + y - drag.y; } }
+  draw();
+});
+const under = (a, r) => !a.hand && TLC.overlap(a, r) > 0.5 * Math.min(a.area, r.area); // vùng tự dò nằm dưới vùng người dùng vẽ
+function addDrawn(r) { if (!r) return; const it = cur; push(it); const q = deco(it, { ...r, hand: true, drawn: true }), n = it.regs.length; it.regs = it.regs.filter(a => !under(a, q)); const k = n - it.regs.length; it.regs.push(q); it.edited = true; sel = q.id; setMode('sel'); ui(); say(k ? `Đã thay ${k} vùng tự dò nằm bên dưới. Hoàn tác nếu không muốn.` : 'Kéo vùng vừa vẽ để chỉnh vị trí.', 4000); }
+async function reline(it) { const s = it.regs.find(r => r.id === sel); if (!await detect(it)) return; if (cur !== it) return; sel = null; if (s) { const q = it.regs.find(r => TLC.hit(r, s.cx, s.cy)); if (q) sel = q.id; } ui(); draw(); }
+const up = e => {
+  pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const d = drag; drag = null; if (!d || live || e.type === 'pointercancel') return draw();
+  if (d.t === 'line') { if (!d.moved) cur.undo.pop(); else { if (d.k === 'origin') cur.okO = true; else cur.okF = true; if (!cur.edited) reline(cur); } ui(); }
+  else if (d.t === 'add') { const it = cur, w = Math.abs(d.a[0] - d.b[0]), h = Math.abs(d.a[1] - d.b[1]); if (w > 5 && h > 5) { addDrawn(TLC.ellipse(d.a[0], d.a[1], d.b[0], d.b[1], it.img.w, it.img.h)); } }
+  else if (d.t === 'pen') { const r = TLC.freehand(d.P, cur.img.w, cur.img.h); if (r) addDrawn(r); else say('Nét chưa thành vòng. Giữ và khoanh kín quanh vết.', 3500); }
+  else if (d.t === 'move' && d.moved) { const m = cur.regs.find(q => q.id === d.r.id), n = cur.regs.length; cur.regs = cur.regs.filter(q => !under(q, m)).map(q => q === m ? deco(cur, q) : q); cv.style.cursor = 'move'; ui(); if (n > cur.regs.length) say(`Đã thay ${n - cur.regs.length} vùng tự dò nằm bên dưới. Hoàn tác nếu không muốn.`, 4000); }
+  else if ((d.t === 'pan' || d.t === 'move') && !d.moved && !crop) {
+    const [tx, ty] = at(e), now = performance.now(); if (finger && tap && now - tap.t < 320 && Math.hypot(tx - tap.x, ty - tap.y) < 30) { tap = null; if (V.z > V.fit * 1.2) fit(); else zoom(2.6, tx, ty); return; } tap = { t: now, x: tx, y: ty }; // chạm hai lần: phóng to hoặc về vừa khung
+    pick(d.r ? d.r.id : null); if (hide) say(d.r ? '' : 'Chỗ này chưa có vùng. Dùng Thêm vùng hoặc Bút vẽ nếu bị sót.', d.r ? 0 : 3000); }
+  draw();
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { if (live || !pic()) return; e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0016), ...at(e)); }, { passive: false });
+
+/* ---------- nút ---------- */
+$('bOpen').onclick = $('eOpen').onclick = () => $('file').click();
+$('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+const del = () => { if (!cur || !sel || live || crop) return; push(cur); cur.regs = cur.regs.filter(r => r.id !== sel); cur.edited = true; sel = null; setMode('sel'); ui(); draw(); };
+const undo = () => { if (!cur || live || crop || !cur.undo.length) return; Object.assign(cur, cur.undo.pop()); if (!cur.regs.some(r => r.id === sel)) sel = null; $('sens').value = cur.sens; ui(); draw(); };
+$('bDel').onclick = del; $('bUndo').onclick = undo;
+$('mAdd').onclick = () => setMode(mode === 'add' ? 'sel' : 'add'); $('mPen').onclick = () => setMode(mode === 'pen' ? 'sel' : 'pen'); $('mMerge').onclick = () => setMode(mode === 'merge' ? 'sel' : 'merge');
+$('bHide').onclick = $('lHide').onclick = () => setHide(!hide);
+$('bIn').onclick = () => zoom(1.4); $('bOut').onclick = () => zoom(1 / 1.4); $('bFit').onclick = $('bFit2').onclick = fit;
+$('sens').onchange = async () => { const it = cur; if (!it || !it.regs || live) return; push(it); it.sens = +$('sens').value; if (!await detect(it) || cur !== it) return; sel = null; ui(); draw(); };
+$('all').onchange = () => { store.set('all', $('all').checked); draw(); }; $('mm').onchange = () => { store.set('mm', $('mm').value); ui(); };
+$('bCrop').onclick = async () => { const it = cur, c = await source(it); if (cur !== it || live) return; crop = { c, r: 0, p: it.corners.map(p => p.slice()) }; setMode('sel'); ui(); fit(); say('Kéo 4 chấm về 4 góc bản.', 6000); };
+$('cNo').onclick = () => { crop = null; ui(); fit(); };
+$('cFull').onclick = () => { const c = crop.c; crop.p = [[0, 0], [c.width - 1, 0], [c.width - 1, c.height - 1], [0, c.height - 1]]; draw(); };
+$('cAuto').onclick = () => { const p = TLC.findPlate(pixels(crop.c)); crop.p = p.corners; if (!p.found) say('Không tách được bản khỏi nền. Kéo 4 góc bằng tay.'); draw(); };
+$('cRot').onclick = () => { const h = crop.c.height, p = crop.p.map(([x, y]) => [h - 1 - y, x]); crop.c = rot90(crop.c); crop.r++; crop.p = [p[3], p[0], p[1], p[2]]; fit(); };
+$('cOk').onclick = async () => {
+  const it = cur, c = crop; crop = null; ui(); draw(); say('Đang phân tích…', 0, true); const bak = { ...it }; it.rot = (it.rot + c.r) % 4; it.th = thumb(c.c);
+  try { await rectify(it, c.c, c.p); it.regs = null; it.names = []; sel = null; await detect(it); } catch (e) { console.error(e); Object.assign(it, bak); say('Không phân tích được phần vừa cắt.', 6000); ui(); return fit(); }
+  say('', 0); film(); if (cur !== it) return; ui(); fit(); note(it);
+};
+addEventListener('keydown', e => {
+  if (/INPUT|SELECT/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') { if (e.key === 'Enter') e.target.blur(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.toLowerCase() === 'h' && !crop && (live || cur)) setHide(!hide); else if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'Escape') { setMode('sel'); if (!crop) pick(null); }
+  else if (!cur || live || crop) return; else if (e.key.toLowerCase() === 'a') $('mAdd').click(); else if (e.key.toLowerCase() === 'b') $('mPen').click(); else if (e.key === 'g' && sel) $('mMerge').click();
+  else if (/^Arrow/.test(e.key) && e.target.type !== 'range' && cur.regs && cur.regs.length) { // đi giữa các vùng
+    e.preventDefault(); const s = cur.regs.find(r => r.id === sel); if (!s) return pick(lanesOf(cur)[0].r[0].id); const L = lanesOf(cur), i = L.findIndex(l => l.r.includes(s)), k = L[i].r.indexOf(s);
+    if (e.key === 'ArrowUp') pick(L[i].r[Math.min(k + 1, L[i].r.length - 1)].id); else if (e.key === 'ArrowDown') pick(L[i].r[Math.max(k - 1, 0)].id);
+    else { const n = L[i + (e.key === 'ArrowRight' ? 1 : -1)]; if (n) pick(n.r.slice().sort((a, b) => Math.abs(a.cy - s.cy) - Math.abs(b.cy - s.cy))[0].id); }
+  }
+});
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) addFiles(f); });
+for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { e.preventDefault(); $('main').classList.toggle('drop', t === 'dragover'); if (t === 'drop') addFiles(e.dataTransfer.files); });
+
+/* ---------- xuất kết quả ---------- */
+// điện thoại: mở bảng chia sẻ của máy để lưu vào Ảnh, gửi Zalo...; máy tính: tải về
+async function save(b, n) {
+  if (TOUCH.matches && navigator.canShare) try { const f = new File([b], n, { type: b.type.split(';')[0] }); if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); save.again = false; return true; } } catch (e) { if (e.name === 'AbortError') return false; if (e.name === 'NotAllowedError' && !save.again) { save.again = true; say('Đã sẵn sàng. Chạm nút lưu lần nữa.', 8000); return false; } } save.again = false;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = n; body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000); return true;
+}
+const fname = s => s.replace(/[^\p{L}\p{N}._ -]+/gu, '-').slice(0, 60);
+function table(list) {
+  const k = +$('mm').value > 0, rows = [['Ảnh', 'Làn', 'Vùng', 'Rf', k ? 'Tâm vùng (mm)' : 'Tâm vùng (px)', k ? 'Dung môi (mm)' : 'Dung môi (px)', 'Rf mép dưới', 'Rf mép trên', k ? 'Diện tích (mm²)' : 'Diện tích (px²)', 'Nguồn']];
+  const com = (1.5).toLocaleString().includes(','), n = v => com ? String(v).replace('.', ',') : String(v);
+  for (const it of list) for (const l of lanesOf(it)) for (const r of l.r) { const q = info(it, r); rows.push([it.name, l.name, r.no, n(q.rf.toFixed(3)), n(parseFloat(q.a)), n(parseFloat(q.b)), n(q.lo.toFixed(3)), n(q.hi.toFixed(3)), n(parseFloat(q.area)), r.drawn ? 'tự vẽ' : r.hand ? 'đã gộp' : 'app dò']); }
+  return { rows, com };
+}
+$('xCsv').onclick = async () => {
+  const todo = items.filter(i => !i.regs); for (let i = 0; i < todo.length; i++) { say(`Đang phân tích ảnh ${i + 1}/${todo.length}`, 0, true); try { await ensure(todo[i]); } catch (e) { console.error(e); } } const done = items.filter(i => i.regs);
+  const { rows, com } = table(done), d = com ? ';' : ',', esc = v => { v = String(v); if (/^[=+@]/.test(v)) v = "'" + v; return /[";,\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  say('', 0); const okd = await save(new Blob(['﻿' + rows.map(r => r.map(esc).join(d)).join('\r\n')], { type: 'text/csv;charset=utf-8' }), items.length > 1 ? 'rf-tat-ca-anh.csv' : `rf-${fname(cur.name)}.csv`); if (okd) say(`Đã lưu ${rows.length - 1} vùng của ${done.length} ảnh.`);
+};
+$('xCopy').onclick = async () => { const t = table([cur]).rows.map(r => r.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } say('Đã chép bảng của ảnh này. Dán vào Excel.'); };
+$('xPng').onclick = () => {
+  const it = cur, k = 1.6, c = canvasOf(Math.round(it.img.w * k), Math.round(it.img.h * k)), x = c.getContext('2d'), f = (a, b) => [a * k, b * k]; x.drawImage(it.cv, 0, 0, c.width, c.height);
+  for (const n of ['origin', 'front']) { x.beginPath(); x.moveTo(0, it[n].l * k); x.lineTo(c.width, it[n].r * k); x.strokeStyle = '#000a'; x.lineWidth = 5; x.stroke(); x.strokeStyle = SIG; x.lineWidth = 2.5; x.stroke(); }
+  for (const r of it.regs) outline(x, r.poly, f, false, 1.3, tone(r)); for (const r of it.regs) { dot(x, r.cx * k, r.cy * k, false, 1.4, tone(r)); const t = num(rfOf(it, r)), right = r.cx * k > c.width - 62; tag(x, t, r.cx * k + (right ? -9 : 9), r.cy * k, { s: 18, right, ...(r.hand ? { bg: MINE, fg: '#15181a' } : {}) }); }
+  c.toBlob(b => save(b, `rf-${fname(it.name)}.png`), 'image/png');
+};
+
+/* ---------- camera: dò và bám vùng theo từng khung hình ---------- */
+async function startLive(id) {
+  stopLive();
+  sheet(false); if (!navigator.mediaDevices?.getUserMedia) return say(isSecureContext ? 'Trình duyệt này không cho dùng camera.' : 'Camera chỉ chạy khi trang mở bằng https.', 9000);
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 2560 }, height: { ideal: 1440 }, ...(id ? { deviceId: { exact: id } } : { facingMode: 'environment' }) } });
+    const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st; await v.play();
+    crop = null; sel = null; setMode('sel'); live = { v, st, tr: [], rot: store.get('rot', 0), next: 1, seen: 0, box: null, run: true, vw: L => L.rot % 2 ? L.v.videoHeight : L.v.videoWidth };
+    const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'), now = st.getVideoTracks()[0].getSettings().deviceId, S = $('dev'); S.hidden = ds.length < 2; S.textContent = ''; ds.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `Camera ${i + 1}`; o.selected = d.deviceId === now; S.append(o); });
+    film(); ui(); size(); loop(live); track(live);
+  } catch (e) { live = null; ui(); say(e.name === 'NotAllowedError' ? 'Camera đang bị chặn. Cho phép camera cho trang này trong cài đặt trình duyệt rồi thử lại.' : e.name === 'NotFoundError' ? 'Không thấy camera nào đang cắm vào máy.' : 'Không mở được camera. Có thể ứng dụng khác đang dùng nó.', 10000); }
+}
+function stopLive() { if (!live) return; live.run = false; live.st.getTracks().forEach(t => t.stop()); live = null; sel = null; film(); ui(); if (cur) fit(); else paint(); }
+function frame(L, max) { const v = L.v, w = v.videoWidth, h = v.videoHeight, q = L.rot % 2, s = Math.min(1, max / Math.max(w, h)), a = Math.round(w * s), b = Math.round(h * s), c = canvasOf(q ? b : a, q ? a : b), x = c.getContext('2d', { willReadFrequently: true }); x.translate(c.width / 2, c.height / 2); x.rotate(L.rot * Math.PI / 2); x.drawImage(v, -a / 2, -b / 2, a, b); return c; }
+function corners(L) { // dò 4 góc bản trên ảnh nhỏ, làm mượt khi bản đứng yên
+  const c = frame(L, 420), p = TLC.findPlate(pixels(c)), k = L.vw(L) / c.width, q = p.corners.map(([x, y]) => [x * k, y * k]), o = L.cs; if (o && q.every((a, i) => Math.hypot(a[0] - o[i][0], a[1] - o[i][1]) < 0.004 * L.vw(L))) L.cs = q.map((a, i) => [o[i][0] + (a[0] - o[i][0]) * 0.3, o[i][1] + (a[1] - o[i][1]) * 0.3]); else L.cs = q;
+}
+function loop(L) { // video chạy liên tục, đường khoanh tính theo toạ độ trên bản nên bám theo 4 góc ở từng khung hình
+  if (!L.run) return; const v = L.v;
+  if (v.videoWidth) {
+    const now = performance.now(), w = L.vw(L), h = L.rot % 2 ? v.videoWidth : v.videoHeight, k = Math.min((W - 24) / w, (H - 24) / h), X = (W - w * k) / 2, Y = (H - h * k) / 2; L.t = { k, X, Y };
+    if (now - (L.tc || 0) > 70) { L.tc = now; corners(L); if (L.box) L.q = TLC.quad(L.cs, L.box.w, L.box.h); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.translate(X + w * k / 2, Y + h * k / 2); g.rotate(L.rot * Math.PI / 2); g.drawImage(v, -v.videoWidth * k / 2, -v.videoHeight * k / 2, v.videoWidth * k, v.videoHeight * k); g.restore();
+    const B = L.box; if (B && L.q) {
+      const f = (u, z) => { const p = B.map(u, z); return [X + p[0] * B.s * k, Y + p[1] * B.s * k]; };
+      poly(g, [[0, 0], [B.w, 0], [B.w, B.h], [0, B.h]], f); g.strokeStyle = '#fff8'; g.lineWidth = 1.5; g.stroke();
+      for (const l of [B.o, B.f]) { const p = f(0, l.l), z = f(B.w, l.r); g.beginPath(); g.moveTo(...p); g.lineTo(...z); g.strokeStyle = '#000a'; g.lineWidth = 4; g.stroke(); g.strokeStyle = SIG; g.lineWidth = 2; g.stroke(); }
+      for (const r of L.tr) if (!r.lost && (!hide || r.id === sel)) { const on = r.id === sel, c = f(r.cx, r.cy); outline(g, r.poly, f, on); dot(g, c[0], c[1], on); if (on) tag(g, 'Rf ' + num(r.rf), c[0] + 12, c[1], { s: 20, bg: '#fff', fg: '#15181a' }); else if ($('all').checked) tag(g, num(r.rf), c[0] + 7, c[1], { s: 12 }); }
+    }
+  }
+  requestAnimationFrame(() => loop(L));
+}
+async function track(L) {
+  if (!L.run) return;
+  if (L.v.videoWidth) try {
+    const R = await run('live', () => { const px = pixels(frame(L, 900)); return [{ px, sens: +$('sens').value }, [px.data.buffer]]; }); if (!L.run) return; const regs = R.regs, O = R.o, F = R.f, im = R;
+    L.box = { map: (u, v) => { const m = L.q, k = m[6] * u + m[7] * v + 1; return [(m[0] * u + m[1] * v + m[2]) / k, (m[3] * u + m[4] * v + m[5]) / k]; }, w: R.w, h: R.h, o: O, f: F, s: 1 }; L.q = TLC.quad(L.cs, R.w, R.h); L.shown = (L.shown || 0) + 1;
+    // ghép với khung trước theo vị trí tương đối trên bản, cặp gần nhất trước
+    const pair = []; L.tr.forEach((t, i) => regs.forEach((r, j) => { const d = Math.hypot((t.u - r.cx / im.w) * im.w / im.h, t.w - r.cy / im.h); if (d < 0.045) pair.push([d, i, j]); })); pair.sort((a, b) => a[0] - b[0]); const ui_ = new Set(), uj = new Set();
+    for (const [, i, j] of pair) { if (ui_.has(i) || uj.has(j)) continue; ui_.add(i); uj.add(j); const t = L.tr[i], r = regs[j], rf = TLC.rfAt(r.cx, r.cy, O, F, im.w); Object.assign(t, r, { id: t.id, rf: t.rf + (rf - t.rf) * 0.35, u: r.cx / im.w, w: r.cy / im.h, lost: 0, age: t.age + 1 }); }
+    L.tr.forEach((t, i) => { if (!ui_.has(i)) t.lost++; }); L.tr = L.tr.filter(t => t.lost < (t.id === sel ? 8 : 3));
+    regs.forEach((r, j) => { if (!uj.has(j)) L.tr.push({ ...r, id: L.next++, rf: TLC.rfAt(r.cx, r.cy, O, F, im.w), u: r.cx / im.w, w: r.cy / im.h, lost: 0, age: 0 }); });
+    if (sel && !L.tr.some(t => t.id === sel)) sel = null; if (live === L) readout(L.tr.find(t => t.id === sel));
+  } catch (e) { console.error(e); }
+  setTimeout(() => track(L), 30);
+}
+function tapLive(x, y) { const L = live, B = L.box; pts.clear(); if (!B || !L.t) return; let best = null; for (const r of L.tr) { if (r.lost) continue; const P = r.poly.map(([a, b]) => { const p = B.map(a, b); return [L.t.X + p[0] * B.s * L.t.k, L.t.Y + p[1] * B.s * L.t.k]; }); if (TLC.inPoly(P, x, y) && (!best || r.area < best.area)) best = r; } sel = best ? best.id : null; readout(best); }
+$('bCam').onclick = $('eCam').onclick = () => live ? stopLive() : startLive();
+$('lStop').onclick = stopLive; $('dev').onchange = () => startLive($('dev').value);
+$('lRot').onclick = () => { live.rot = (live.rot + 1) % 4; store.set('rot', live.rot); live.tr = []; live.box = null; live.cs = null; };
+$('lShot').onclick = async () => { const c = frame(live, 4000), d = new Date(), z = n => String(n).padStart(2, '0'), it = toItem(`chup-${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`, shrink(c)); it.sens = +$('sens').value; items.push(it); stopLive(); await open(it); };
+
+let ow = 0; const ro = new ResizeObserver(() => { const z = V.fit && Math.abs(V.z - V.fit) < 1e-6; size(); if (!live) { if (z || !ow) fit(); else paint(); } ow = W; }); ro.observe(view);
+size(); ui();
+document.addEventListener('visibilitychange', () => { if (document.hidden && live) stopLive(); }); // rời trang thì nhả camera
+PHONE.addEventListener?.('change', () => { sheet(false); ui(); });
+if (location.hash === '#debug') window.__tlc = { get items() { return items; }, get cur() { return cur; }, get sel() { return sel; }, get live() { return live; }, get V() { return V; }, get crop() { return crop; }, S };
+}
+</script>
+</body>
+</html>
