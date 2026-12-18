@@ -144,6 +144,18 @@ details summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:32px;
 @media(max-height:500px) and (min-width:601px){#pct b{font-size:22px}#pct{font-size:14px;margin:0 0 4px}.seg button{min-height:34px;font-size:14px}#cap{display:none}#modes{left:10px;top:10px;transform:none;flex-direction:column}#modes button+button{box-shadow:0 -1px #3a4144}#shape{left:auto;right:10px;bottom:10px}#shape .seg{flex-direction:column}#shape button+button{box-shadow:0 -1px #3a4144}#msg{top:10px}#kind{max-width:130px}}
 .ends{display:flex;justify-content:space-between;gap:12px;margin:-8px 0 0;font-size:13px;color:var(--soft)}
 @media (max-width:600px),(max-width:1024px) and (orientation:portrait){body.tinting #scrim{opacity:0}body.tinting #side{background:none;box-shadow:none;border-color:transparent}body.tinting #side *{visibility:hidden}body.tinting #side .thr,body.tinting #side .thr *{visibility:visible}body.tinting #side .thr{background:var(--bg);box-shadow:0 0 0 10px var(--bg)}}
+:where(#read){position:relative}#rPair{position:absolute;top:10px;right:16px;min-height:30px;padding:0 12px;font-size:14px}
+.w2{display:none}
+#pair{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px 12px;align-items:baseline;margin:0 0 12px;padding:8px 12px 10px;border-radius:8px;background:var(--fill)}
+#pair .k{color:var(--soft);font-size:15px}#pair b{font:600 26px/1 var(--num);font-variant-numeric:tabular-nums}#pair b#pD{font-size:34px}
+#pWho{color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pair .pb{display:flex;gap:6px;order:9;grid-column:1/-1;margin-top:2px}#pair .pb button{min-height:30px;padding:0 10px;font-size:14px}
+#pV{font-style:normal;font-weight:600;font-size:15px;padding:3px 9px;border-radius:4px;white-space:nowrap}
+#pV.ok,#sub b.ok{background:#1f9d55;color:#fff}#pV.bad,#sub b.bad{background:#ffb02e;color:#15181a}#sub b{font-weight:600;padding:0 5px;border-radius:3px;white-space:nowrap}
+#pN{grid-column:1/-1;margin:0;font-size:13px;line-height:1.4;color:var(--soft)}
+.spot em.r1{background:#ff5a36}.spot em.r2{background:#46c2ff}
+@media(min-width:601px) and (orientation:landscape),(min-width:1025px){body.two aside{overflow:auto}body.two #read{position:sticky;top:0;z-index:2}body.two #list{overflow:visible;flex:none}body.two #key{position:static}}
+@media(max-width:600px),(max-width:1024px) and (orientation:portrait){#bar button{flex:1 1 auto;min-width:0}.w1{display:none}.w2{display:inline}#pair,#rPair{grid-column:1/-1;margin:12px 0 0}#rPair{position:static;min-height:46px;font-size:16px}#pair{grid-template-columns:auto auto minmax(0,1fr)}#pair .pb{order:9;grid-column:1/-1}#pair .pb button{min-height:44px;flex:1;font-size:15px}body:not(.open) #pair,body:not(.open) #rPair{visibility:hidden}#read.two #sub{font-size:15px}}
 </style>
 </head>
 <body>
@@ -160,6 +172,7 @@ details summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:32px;
       <button id="mAdd" aria-pressed="false" title="Kéo một hình bầu dục quanh vết (A)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="10.5" cy="12.500" rx="7.5" ry="6"/><path d="M19 3.500v6M16 6.500h6"/></svg><span class="l">Thêm vùng</span><span class="s">Thêm</span></button>
       <button id="mPen" aria-pressed="false" title="Khoanh tự do quanh vết (B)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.2-4.6L16.4 4.2a1.9 1.9 0 0 1 2.7 0l.7.7a1.9 1.9 0 0 1 0 2.7L8.6 18.8z"/><path d="M14.5 6.2l3.3 3.3"/></svg><span class="l">Bút vẽ</span><span class="s">Bút vẽ</span></button>
       <button id="mMerge" aria-pressed="false" title="Chọn một vùng, bấm nút này, rồi bấm vùng thứ hai (G)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.6" cy="12" r="5.6"/><circle cx="15.4" cy="12" r="5.6"/></svg><span class="l">Gộp</span><span class="s">Gộp</span></button>
+      <button id="mPair" aria-pressed="false" title="Chọn vết thứ nhất, bấm nút này, rồi bấm vết thứ hai để xem độ lệch Rf (R). Trên máy tính có thể giữ Shift và bấm vết thứ hai."><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h14M5 19.5h14"/><path d="M12 7.5v9M9.2 10.2 12 7.4l2.8 2.8M9.2 13.8l2.8 2.8 2.8-2.8"/></svg><span class="l">So Rf2</span><span class="s">Rf2</span></button>
       <button id="bDel" title="Phím Delete"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15M9.5 6.5V4.3h5v2.2M6.5 6.5l.9 13.2h9.2l.9-13.2M10.3 10.4v5.4M13.7 10.4v5.4"/></svg><span class="l">Xoá vùng</span><span class="s">Xoá</span></button>
       <button id="bUndo" title="Ctrl+Z"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 5L4 9.5 8.5 14"/><path d="M4 9.5h10.2a5.3 5.3 0 0 1 0 10.6H9"/></svg><span class="l">Hoàn tác</span><span class="s">Hoàn tác</span></button>
       <button id="bCrop" ><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 2.5v15h15M2.5 6.5h15v15"/></svg><span class="l">Cắt bản</span><span class="s">Cắt</span></button>
@@ -196,10 +209,16 @@ details summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:32px;
 <aside id="side">
   <section id="read" aria-live="polite">
     <div id="who">Chưa chọn vùng</div>
-    <div id="rf"><small>Rf</small><span id="rfv">–</span></div>
+    <div id="rf"><small id="rfk">Rf</small><span id="rfv">–</span></div>
     <div id="pct" hidden></div>
     <div id="sub"></div>
     <div id="nav"><button id="nPrev" aria-label="Vùng trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="nNext" aria-label="Vùng sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <button id="rPair" hidden title="Chọn vết thứ hai để xem độ lệch Rf (phím R)"><span class="w1">So với Rf2</span><span class="w2">So với vết thứ hai (Rf2)</span></button>
+    <div id="pair" hidden>
+      <span class="k">Rf2</span><b id="pRf">–</b><span id="pWho"></span>
+      <span class="k">ΔRf</span><b id="pD">–</b><span class="pv"><i id="pV"></i></span><div class="pb"><button id="pChg" title="Chọn vết Rf2 khác"><span class="w1">Đổi Rf2</span><span class="w2">Chọn Rf2 khác</span></button><button id="pX" title="Bỏ so sánh" ><span class="w1">Bỏ so sánh</span><span class="w2">Bỏ so sánh</span></button></div>
+      <p id="pN"></p>
+    </div>
     <dl id="dl"></dl>
     <p id="warn" hidden></p>
   </section>
@@ -209,9 +228,10 @@ details summary{cursor:pointer;color:var(--soft);font-size:15px;min-height:32px;
     <label class="thr" title="Chỗ nào đậm hơn nền quá ngưỡng này thì tính là vùng loang"><span>Ngưỡng nền</span><input id="thr" type="range" min="0" max="100" step="2" value="50"></label>
     <p class="ends thr" aria-hidden="true"><span>lấy cả loang nhạt</span><span>chỉ phần đậm</span></p>
     <div class="rowb"><span>% ghi trên ảnh và 3D</span><div id="basis" class="seg" role="group" aria-label="Loại tỷ lệ ghi trên ảnh"><button data-v="ar">Diện tích</button><button data-v="amt">Lượng</button></div></div>
-    <details id="more"><summary>Kiểu bản, đo theo mm, hiện mọi nhãn</summary>
+    <details id="more"><summary>Kiểu bản, mm, ngưỡng ΔRf, hiện mọi nhãn</summary>
     <label><span>Kiểu bản</span><select id="kind"><option value="auto">Tự nhận</option><option value="uv254">UV 254 nm</option><option value="uv365">UV 365 nm</option><option value="kmno4">KMnO₄</option><option value="khac">Ánh sáng thường</option></select></label>
     <label><span>Chiều cao bản (mm)</span><input id="mm" title="Nhập để đo khoảng cách và diện tích ra mm" placeholder="để ra mm²" type="number" min="1" max="400" step="1" inputmode="decimal"></label>
+    <label title="Hai vết lệch Rf lớn hơn số này thì coi là tách được bằng cột"><span>ΔRf để tách được</span><input id="dT" type="number" min="0.05" max="0.6" step="0.05" value="0.2" inputmode="decimal"></label>
     <label><span>Hiện Rf của mọi vùng</span><input id="all" type="checkbox"></label>
     <label><span>Hiện % của mọi vùng</span><input id="allp" type="checkbox"></label>
     <label><span>Tính cả vết nằm ở vạch xuất phát</span><input id="useO" type="checkbox" checked></label>
@@ -1089,7 +1109,7 @@ const RES = 1000, SRC = 1800, SIG = '#ff5a36', MINE = '#ffe14d', tone = r => r.h
 const PHONE = matchMedia('(max-width:600px),(max-width:1024px) and (orientation:portrait)'), TOUCH = matchMedia('(pointer:coarse)'), body = document.body;
 if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); }; // Safari cũ
 const store = { get(k, d) { try { const v = localStorage.getItem('tlc.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('tlc.' + k, JSON.stringify(v)); } catch {} } };
-let items = [], cur = null, mode = 'sel', sel = null, hover = null, V = { z: 1, x: 0, y: 0 }, drag = null, crop = null, live = null, hide = false, uid = 1, W = 0, H = 0, dpr = 1, msgT = 0;
+let items = [], cur = null, mode = 'sel', sel = null, sel2 = null, hover = null, V = { z: 1, x: 0, y: 0 }, drag = null, crop = null, live = null, hide = false, uid = 1, W = 0, H = 0, dpr = 1, msgT = 0;
 $('mm').value = store.get('mm', '') || ''; $('all').checked = store.get('all', false); $('allp').checked = store.get('allp', false); $('useO').checked = store.get('useO', true);
 
 const say = (t, ms = 4200, busy) => { $('msg').textContent = t; $('msg').classList.toggle('busy', !!busy); $('msg').hidden = !t; clearTimeout(msgT); if (t && ms) msgT = setTimeout(() => $('msg').hidden = true, ms); };
@@ -1174,7 +1194,7 @@ function deco(it, r) { // màu trung bình của vùng
 }
 function ensure(it, src) { return it.regs ? Promise.resolve() : it.busy || (it.busy = (async () => { await rectify(it, src || await source(it)); await detect(it); })().finally(() => it.busy = null)); }
 async function open(it, src) {
-  if (live) stopLive(); crop = null; cur = it; sel = null; hover = null; setMode('sel'); film();
+  if (live) stopLive(); crop = null; cur = it; sel = sel2 = null; hover = null; setMode('sel'); film();
   if (!it.regs) { ui(); draw(); say('Đang phân tích…', 0, true); try { await ensure(it, src); } catch (e) { console.error(e); if (cur === it) say('Không phân tích được ảnh này. Thử ảnh khác hoặc ảnh nhỏ hơn.', 7000); return; } if (cur !== it) return; say('', 0); note(it); }
   $('sens').value = it.sens; $('thr').value = it.thr; $('kind').value = it.kind || 'auto'; fit(); film(); ui(); $('list').scrollTop = 0;
   if (it.shot && !it.found) { it.shot = false; await $('bCrop').onclick(); say('Chưa thấy rõ mép bản. Kéo 4 chấm về 4 góc rồi bấm Xong.', 8000); } // chụp mà chưa chắc góc: cho căn ngay như app scan
@@ -1189,6 +1209,13 @@ function info(it, r) {
   return { rf: (o - r.cy) / (o - f), a: u(o - r.cy), b: u(o - f), lo: (o - r.y1) / (o - f), hi: (o - r.y0) / (o - f), area: k ? (r.area * k * k).toFixed(1) + ' mm²' : r.area + ' px²', sum: v => k ? (v * k * k).toFixed(1) + ' mm²' : v + ' px²' };
 }
 const num = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
+const C2 = '#46c2ff', OKC = '#35d07f', BADC = '#ffb02e'; // Rf2 xanh lam; đủ tách: xanh lá; khó tách: vàng cam
+const pairOf = () => { if (live || crop || !cur || !cur.regs || !sel || !sel2 || sel2 === sel) return null; const a = cur.regs.find(r => r.id === sel), b = cur.regs.find(r => r.id === sel2); return a && b ? [a, b] : null; };
+const sepT = () => { const v = parseFloat(String($('dT').value).replace(',', '.')); return v > 0 && v < 1 ? v : 0.2; };
+function sep(it, a, b) { // độ lệch Rf giữa hai vết, và theo kinh nghiệm có tách được bằng cột không: lệch hơn ngưỡng (mặc định 0,2) thì tách được
+  const r1 = rfOf(it, a), r2 = rfOf(it, b), d = Math.round(Math.abs(r1 - r2) * 100) / 100, T = sepT(), ok = d > T + 1e-9, near = Math.abs(d - T) < 0.025, [p, q] = r1 < r2 ? [a, b] : [b, a], gap = info(it, q).lo - info(it, p).hi;
+  return { r1, r2, d, T, ok, near, gap, word: ok ? 'Tách được' : 'Khó tách' };
+}
 function lanesOf(it) { // làn đánh số từ trái, vùng đánh số từ vạch xuất phát lên
   const L = TLC.lanes(it.regs, it.img.w);
   L.forEach((l, i) => { const m = it.names.filter(n => Math.abs(n.x - l.x) < it.img.w * 0.045).sort((a, b) => Math.abs(a.x - l.x) - Math.abs(b.x - l.x))[0]; l.name = m ? m.name : `Làn ${i + 1}`; l.r.sort((a, b) => b.cy - a.cy); l.r.forEach((r, k) => { r.lane = l.name; r.no = k + 1; }); });
@@ -1229,7 +1256,7 @@ function gl3() {
 }
 const HZ = 0.26; // chiều cao lớn nhất so với chiều dài bản
 function mesh(it, G) { // đỉnh: vị trí, pháp tuyến, màu, toạ độ ảnh (x<0: dùng màu)
-  const q = quantity(it), sh = shares(it), key = [it.id, q.key, shape, sel, basis, $('useO').checked, it.origin.l, it.origin.r, it.front.l, it.front.r].join('|'); if (R3.key === key) return; R3.key = key;
+  const q = quantity(it), sh = shares(it), key = [it.id, q.key, shape, sel, sel2, basis, $('useO').checked, it.origin.l, it.origin.r, it.front.l, it.front.r].join('|'); if (R3.key === key) return; R3.key = key;
   const A = it.img.w / it.img.h, v = [], ix = [], put = (p, n, c, t = [-1, -1]) => { v.push(...p, ...n, ...c, ...t); return v.length / 11 - 1; }, quad = (a, b, c, d) => ix.push(a, b, c, a, c, d); let top = 1e-6; for (const r of q.regs) top = Math.max(top, r.top); const dim = c => c.map(u => u * 0.45 + 0.42); R3.top = new Map();
   if (shape === 'nui') {
     const ny = Math.min(300, Math.floor(Math.sqrt(58000 / A))), nx = Math.max(8, Math.min(Math.floor(58000 / ny), Math.round(ny * A))), D = TLC.blur(q.D, q.w, q.h, 1.6), Z = new Float32Array(nx * ny), si = sel ? q.ids.indexOf(sel) : -1;
@@ -1246,7 +1273,7 @@ function mesh(it, G) { // đỉnh: vị trí, pháp tuyến, màu, toạ độ �
   } else {
     const a = put([-A / 2, 0.5, 0], [0, 0, 1], [1, 1, 1], [0, 0]), b = put([-A / 2, -0.5, 0], [0, 0, 1], [1, 1, 1], [0, 1]), c = put([A / 2, -0.5, 0], [0, 0, 1], [1, 1, 1], [1, 1]), d = put([A / 2, 0.5, 0], [0, 0, 1], [1, 1, 1], [1, 0]); quad(a, b, c, d); R3.base = null;
     const L = lanesOf(it), gap = L.length > 1 ? Math.min(...L.slice(1).map((l, i) => Math.abs(l.x - L[i].x))) / it.img.w * A : A, rad = Math.max(0.011, Math.min(0.026, gap * 0.3)); let mx = 1; for (const s of sh.values()) mx = Math.max(mx, s.v || 0);
-    for (const r of it.regs) { const s = sh.get(r.id), X = (r.cx / it.img.w - 0.5) * A, Y = 0.5 - r.cy / it.img.h, z = Math.max(0.003, (s.v || 0) / mx * 0.36); let c = ramp(0.2 + 0.7 * (s.v || 0) / mx); if (sel && r.id !== sel) c = dim(c); R3.top.set(r.id, [X, Y, z]); const n = 28, m = put([X, Y, z], [0, 0, 1], c); let p = null, f = null; for (let i = 0; i <= n; i++) { const t = i / n * 2 * Math.PI, C = Math.cos(t), S2 = Math.sin(t), x = X + C * rad, y = Y + S2 * rad, e = [put([x, y, 0], [C, S2, 0], c), put([x, y, z], [C, S2, 0], c), put([x, y, z], [0, 0, 1], c)]; if (p) { quad(p[0], e[0], e[1], p[1]); ix.push(m, p[2], e[2]); } p = e; } }
+    for (const r of it.regs) { const s = sh.get(r.id), X = (r.cx / it.img.w - 0.5) * A, Y = 0.5 - r.cy / it.img.h, z = Math.max(0.003, (s.v || 0) / mx * 0.36); let c = ramp(0.2 + 0.7 * (s.v || 0) / mx); if (sel && r.id !== sel && !(r.id === sel2 && pairOf())) c = dim(c); R3.top.set(r.id, [X, Y, z]); const n = 28, m = put([X, Y, z], [0, 0, 1], c); let p = null, f = null; for (let i = 0; i <= n; i++) { const t = i / n * 2 * Math.PI, C = Math.cos(t), S2 = Math.sin(t), x = X + C * rad, y = Y + S2 * rad, e = [put([x, y, 0], [C, S2, 0], c), put([x, y, z], [C, S2, 0], c), put([x, y, z], [0, 0, 1], c)]; if (p) { quad(p[0], e[0], e[1], p[1]); ix.push(m, p[2], e[2]); } p = e; } }
   }
   for (const k of ['origin', 'front']) { const l = 0.5 - it[k].l / it.img.h, r = 0.5 - it[k].r / it.img.h, h = 0.0022, z = 0.0015, c = [1, 0.353, 0.212], n = [0, 0, 1]; quad(put([-A / 2, l + h, z], n, c), put([-A / 2, l - h, z], n, c), put([A / 2, r - h, z], n, c), put([A / 2, r + h, z], n, c)); }
   const B = R3.base, off = B ? B[2] : 0, F = new Float32Array((B ? B[0].length : 0) + v.length), J = new Uint16Array((B ? B[1].length : 0) + ix.length); if (B) { F.set(B[0]); J.set(B[1]); } F.set(v, B ? B[0].length : 0); J.set(ix.map(i => i + off), B ? B[1].length : 0); R3.base = null;
@@ -1270,7 +1297,7 @@ function paint3(c, W, H, dpr, it, mt = 54, mb = 74, k = 1) { dpr = Math.min(dpr,
   const near = Math.cos(cam.yaw) > 0 ? -0.5 : 0.5, side = Math.sin(cam.yaw) > 0 ? 1 : -1; // nhãn đặt ở mép gần người xem
   const m = Math.min(...L.slice(1).map((l, i) => { const a = O.to([(l.x / it.img.w - 0.5) * A, near * 1.05, 0]), b = O.to([(L[i].x / it.img.w - 0.5) * A, near * 1.05, 0]); return Math.hypot(a[0] - b[0], a[1] - b[1]); }), 999); L.forEach((l, i) => { const p = O.to([(l.x / it.img.w - 0.5) * A, near * 1.06, 0]); txt(m < 44 * k && /^Làn \d+$/.test(l.name) ? l.name.slice(4) : l.name.slice(0, 12), p[0], p[1], 13, '#c9cfd1'); });
   for (const v of [0, 0.5, 1]) { const y = it.origin.l + (it.front.l - it.origin.l) * v, p = O.to([side * A * 0.545, 0.5 - y / it.img.h, 0]); txt((v ? '' : 'Rf ') + v.toFixed(1), p[0], p[1], 12, '#8e979a', 'center'); }
-  const box = []; R3.hit = []; for (const r of [...it.regs].sort((a, b) => (b.id === sel) - (a.id === sel) || (sh.get(b.id).v || 0) - (sh.get(a.id).v || 0))) { const s = sh.get(r.id), p = O.to(R3.top.get(r.id)), on = r.id === sel; R3.hit.push([r.id, p[0], p[1]]); const t = on ? `Rf ${num(rfOf(it, r))}  ${lb(s)}` : pc(s.v), z = (on ? 18 : 12) * k; c.font = `600 ${z}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; const w = c.measureText(t).width + z * 0.8, x = p[0] - w / 2, y = p[1] - (on ? 24 : 14) * k, b = [x, y - z * 0.75, x + w, y + z * 0.75]; if (!on && (!(s.v >= 0.5) || box.some(q => q[0] < b[2] + 2 && b[0] < q[2] + 2 && q[1] < b[3] + 1 && b[1] < q[3] + 1))) continue; box.push(b); c.strokeStyle = on ? '#fff' : '#c9cfd1'; c.lineWidth = k; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0], b[3]); c.stroke(); tag(c, t, x, y, on ? { s: z, bg: '#fff', fg: '#15181a' } : { s: z }); }
+  const box = []; R3.hit = []; for (const r of [...it.regs].sort((a, b) => (b.id === sel) - (a.id === sel) || (b.id === sel2) - (a.id === sel2) || (sh.get(b.id).v || 0) - (sh.get(a.id).v || 0))) { const s = sh.get(r.id), p = O.to(R3.top.get(r.id)), two = r.id === sel2 && !!pairOf(), on = r.id === sel || two; R3.hit.push([r.id, p[0], p[1]]); const t = two ? `Rf2 ${num(rfOf(it, r))}` : on ? `${pairOf() ? 'Rf1' : 'Rf'} ${num(rfOf(it, r))}  ${lb(s)}` : pc(s.v), z = (on ? 18 : 12) * k; c.font = `600 ${z}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; const w = c.measureText(t).width + z * 0.8, x = p[0] - w / 2, y = p[1] - (on ? 24 : 14) * k, b = [x, y - z * 0.75, x + w, y + z * 0.75]; if (!on && (!(s.v >= 0.5) || box.some(q => q[0] < b[2] + 2 && b[0] < q[2] + 2 && q[1] < b[3] + 1 && b[1] < q[3] + 1))) continue; box.push(b); c.strokeStyle = on ? '#fff' : '#c9cfd1'; c.lineWidth = k; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0], b[3]); c.stroke(); tag(c, t, x, y, on ? { s: z, bg: two ? C2 : '#fff', fg: '#15181a' } : { s: z }); }
 }
 
 /* ---------- bảng bên phải ---------- */
@@ -1279,16 +1306,16 @@ function ui() {
   $('empty').hidden = !!it || !!live; $('nav').hidden = !has || !it.regs.length; $('bar').hidden = !(has || crop || live); $('tEdit').hidden = !has; $('tCrop').hidden = !crop; $('tLive').hidden = !live; $('modes').hidden = !has; $('shape').hidden = !has || vw !== '3d'; $('kind').disabled = !has; $('kind').options[0].textContent = has ? `Tự nhận (${KINDS[it.auto || (it.auto = TLC.kindOf(it.img))]})` : 'Tự nhận';
   for (const b of ['xCsv', 'xCopy', 'xPng']) $(b).disabled = !has; $('sens').disabled = $('thr').disabled = !has && !live;
   const r = live ? live.tr.find(t => t.id === sel) : has && it.regs.find(q => q.id === sel);
-  $('bDel').disabled = $('mMerge').disabled = !r; $('bUndo').disabled = !has || !it.undo.length;
+  $('bDel').disabled = $('mMerge').disabled = $('mPair').disabled = !r; $('bUndo').disabled = !has || !it.undo.length;
   const list = $('list'), rows = []; list.textContent = '';
   if (has) {
-    const L = lanesOf(it), P = shares(it, L), me = it.regs.filter(q => q.hand).length, key = document.createElement('div'); key.id = 'key';
+    const L = lanesOf(it), P = shares(it, L), P2 = pairOf(), me = it.regs.filter(q => q.hand).length, key = document.createElement('div'); key.id = 'key';
     for (const [c, t] of [['', `App tự dò: ${it.regs.length - me}`], ['me', `Bạn vẽ hoặc gộp: ${me}`]]) { const d = document.createElement('span'), i = document.createElement('i'); i.className = c; d.append(i, t); key.append(d); }
     list.append(key);
     for (const l of L) {
       const h = document.createElement('div'); h.className = 'lane'; const inp = document.createElement('input'); inp.value = l.name; inp.setAttribute('aria-label', 'Tên làn'); const c = document.createElement('span'); c.className = 'hd'; for (const t of ['Diện tích', 'Lượng', 'Rf']) { const e = document.createElement('span'); e.textContent = t; c.append(e); } h.append(inp, c); list.append(h);
       inp.onchange = () => { it.names = it.names.filter(n => Math.abs(n.x - l.x) >= it.img.w * 0.045); if (inp.value.trim()) it.names.push({ x: l.x, name: inp.value.trim().slice(0, 40) }); ui(); draw(); };
-      for (const q of [...l.r].reverse()) { const b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b'), s = document.createElement('span'); b.className = 'spot'; b.setAttribute('aria-pressed', q.id === sel); i.style.background = q.color; s.textContent = `vùng ${q.no}`; if (q.hand) { const e = document.createElement('em'); e.textContent = q.drawn ? 'tự vẽ' : 'đã gộp'; s.append(e); } n.textContent = num(rfOf(it, q)); const z = P.get(q.id), u = document.createElement('u'); u.textContent = pc(z.pct); const a = document.createElement('u'); a.textContent = pc(z.ar); (basis === 'ar' ? a : u).className = 'on'; b.style.setProperty('--p', (z.v || 0) + '%'); if (z.sat > 0.12) { const e = document.createElement('em'); e.textContent = 'cháy'; e.title = 'Vết bị cháy sáng'; s.append(e); } b.append(i, s, a, u, n); b.onclick = () => { pick(q.id); reveal(q); sheet(false); }; list.append(b); if (q.id === sel) rows.push(b); }
+      for (const q of [...l.r].reverse()) { const b = document.createElement('button'), i = document.createElement('i'), n = document.createElement('b'), s = document.createElement('span'); b.className = 'spot'; b.setAttribute('aria-pressed', q.id === sel); i.style.background = q.color; s.textContent = `vùng ${q.no}`; if (q.hand) { const e = document.createElement('em'); e.textContent = q.drawn ? 'tự vẽ' : 'đã gộp'; s.append(e); } if (P2 && (q.id === sel || q.id === sel2)) { const e = document.createElement('em'); e.className = q.id === sel ? 'r1' : 'r2'; e.textContent = q.id === sel ? 'Rf1' : 'Rf2'; s.append(e); } n.textContent = num(rfOf(it, q)); const z = P.get(q.id), u = document.createElement('u'); u.textContent = pc(z.pct); const a = document.createElement('u'); a.textContent = pc(z.ar); (basis === 'ar' ? a : u).className = 'on'; b.style.setProperty('--p', (z.v || 0) + '%'); if (z.sat > 0.12) { const e = document.createElement('em'); e.textContent = 'cháy'; e.title = 'Vết bị cháy sáng'; s.append(e); } b.append(i, s, a, u, n); b.onclick = e => { if (e.shiftKey && sel && q.id !== sel && mode === 'sel') { sel2 = q.id; ui(); draw(); return; } pick(q.id); reveal(q); sheet(false); }; list.append(b); if (q.id === sel) rows.push(b); }
     }
     if (L.length) { const e = document.createElement('p'); e.className = 'fine'; e.textContent = 'Diện tích: cả vùng loang của vết, tức mọi chỗ đậm hơn ngưỡng nền, chiếm bao nhiêu % tổng diện tích các vết trong làn. Lượng: diện tích × độ đậm trung bình sau khi trừ nền, sát lượng chất hơn vì vết nhỏ mà đậm vẫn nhiều chất. Mỗi cột cộng lại là 100% một làn. Mỗi chất bắt sáng mạnh yếu khác nhau nên đây là ước lượng.'; list.append(e); }
     if (!L.length) list.append('Chưa thấy vùng nào. Tăng độ nhạy, hoặc dùng Thêm vùng hay Bút vẽ.');
@@ -1297,12 +1324,16 @@ function ui() {
   if (rows[0] && !PHONE.matches) rows[0].scrollIntoView({ block: 'nearest' });
 }
 function readout(r) {
+  const P2 = r && !live && !crop ? pairOf() : null; $('pair').hidden = !P2; $('rPair').hidden = !r || !!P2 || !!live || !!crop; $('rfk').textContent = P2 ? 'Rf1' : 'Rf'; $('read').classList.toggle('two', !!P2); body.classList.toggle('two', !!P2);
   $('rfv').classList.toggle('no', !r); $('pct').hidden = $('warn').hidden = true;
   $('read').classList.toggle('none', !r); const dl = $('dl'), sub = t => $('sub').textContent = t; dl.textContent = ''; const row = (a, b) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; dl.append(t, d); };
   if (live) { sub(r ? 'Rf cập nhật theo camera' : 'Canh cả bản nằm trong hình'); $('who').textContent = r ? `Đang theo dõi vùng ${r.id}` : live.tr.length ? `Đang theo dõi ${live.tr.length} vùng${PHONE.matches ? '' : '. Bấm vào vùng cần xem.'}` : 'Đang tìm vùng trong hình camera'; $('rfv').textContent = r ? num(r.rf) : '–'; return; }
   if (crop && !live) { $('who').textContent = 'Căn 4 góc bản'; $('rfv').textContent = '–'; sub('Xoay sao cho chữ ghi chú đúng chiều'); return; }
   if (!r) { sub(cur && cur.regs ? 'Chạm vào vùng để xem Rf và %' : 'Mở ảnh hoặc bật camera để bắt đầu'); $('who').textContent = cur && cur.regs ? PHONE.matches ? `${cur.regs.length} vùng` : `${cur.regs.length} vùng. Bấm vào vùng cần xem.` : 'Chưa chọn vùng'; $('rfv').textContent = '–'; return; }
   const q = info(cur, r); $('who').textContent = `${r.lane}, vùng ${r.no}`; $('rfv').textContent = num(q.rf); $('rfv').classList.toggle('neg', q.rf < 0); const z = shares(cur).get(r.id), P = $('pct'); P.textContent = ''; if (z.pct == null) P.textContent = 'Không tính vết ở vạch xuất phát vào %'; else for (const [v, t] of [[z.ar, 'diện tích'], [z.pct, 'lượng chất']]) { const s = document.createElement('span'), b = document.createElement('b'); b.textContent = pc(v); s.append(b, t); P.append(s); } P.hidden = false; sub(z.pct == null ? 'Không tính vào %' : `Diện tích ${pc(z.ar)}, lượng ${pc(z.pct)}`);
+  if (P2) { const [, b] = P2, Z = sep(cur, P2[0], b), v = $('pV'), s = $('sub'); $('pRf').textContent = num(Z.r2); $('pWho').textContent = `${b.lane}, vùng ${b.no}`; $('pD').textContent = Z.d.toFixed(2); v.textContent = Z.word; v.className = Z.ok ? 'ok' : 'bad';
+    $('pN').textContent = `Lệch hơn ${num(Z.T)} thường tách được bằng cột. ` + (Math.abs(Z.gap) < 0.005 ? 'Mép hai vết sát nhau.' : Z.gap > 0 ? `Mép hai vết cách nhau ${num(Z.gap)}.` : `Hai vết còn chồng mép ${num(-Z.gap)}.`) + (Z.near ? ' Sát ngưỡng: sai số đo Rf khoảng ±0.02 nên chưa chắc chắn.' : '');
+    s.textContent = ''; const t = document.createElement('b'); t.className = Z.ok ? 'ok' : 'bad'; t.textContent = Z.word; s.append(`ΔRf ${Z.d.toFixed(2)} với Rf2 · `, t); }
   row('Tâm vùng / dung môi', `${String(q.a).replace(/ .*/, '')} / ${q.b}`); row('Rf mép dưới – trên', `${num(q.lo)} – ${num(q.hi)}`); row('Diện tích loang / cả làn', z.ar == null ? q.area : `${q.area.replace(/ .*/, '')} / ${q.sum(z.ta)}`); row('Độ đậm trung bình', z.mean.toFixed(2));
   if (z.sat > 0.12) { $('warn').textContent = 'Vết bị cháy sáng nên lượng thật có thể nhiều hơn. Chụp lại tối hơn để đo đúng hơn.'; $('warn').hidden = false; }
 }
@@ -1318,18 +1349,19 @@ function step(d) { if (!cur || !cur.regs || !cur.regs.length || crop || live) re
 function reveal(r) { if (vw === '3d' || V.z <= V.fit * 1.05) return; const [x, y] = S(r.cx, r.cy); if (x < 40 || x > W - 40 || y < 40 || y > H - 40) { V.x += W / 2 - x; V.y += H / 2 - y; draw(); } }
 $('nPrev').onclick = () => step(-1); $('nNext').onclick = () => step(1);
 function pick(id) {
-  if (mode === 'merge' && sel && id && id !== sel) { const it = cur, a = it.regs.find(r => r.id === sel), b = it.regs.find(r => r.id === id); push(it); const m = deco(it, { ...TLC.merge([a, b], it.img.w, it.img.h), hand: true }); it.regs = it.regs.filter(r => r !== a && r !== b).concat(m); it.edited = true; sel = m.id; setMode('sel'); }
-  else if (!(mode === 'merge' && !id)) sel = id;
+  if (mode === 'pair') { if (id && id !== sel) { sel2 = id; setMode('sel'); } else if (!id) setMode('sel'); else say('Đây là Rf1. Bấm một vết khác.', 2500); ui(); draw(); return; }
+  if (mode === 'merge' && sel && id && id !== sel) { const it = cur, a = it.regs.find(r => r.id === sel), b = it.regs.find(r => r.id === id); push(it); const m = deco(it, { ...TLC.merge([a, b], it.img.w, it.img.h), hand: true }); it.regs = it.regs.filter(r => r !== a && r !== b).concat(m); it.edited = true; if (sel2 === a.id || sel2 === b.id) sel2 = null; sel = m.id; setMode('sel'); }
+  else if (!(mode === 'merge' && !id)) { if (!id) sel2 = null; else if (id === sel2) sel2 = sel; sel = id; } // bấm vào Rf2 thì hai vết đổi chỗ
   ui(); draw();
 }
 const push = it => { it.undo.push({ img: it.img, cv: it.cv, gen: it.gen, pre: it.pre, lev: it.lev, regs: it.regs.slice(), origin: { ...it.origin }, front: { ...it.front }, sens: it.sens, thr: it.thr, kind: it.kind, G: it.G, G0: it.G0, edited: it.edited }); if (it.undo.length > 60) it.undo.shift(); };
 function setHide(v) { if (v && vw === '3d') setView('img'); // ẩn để soi ảnh gốc; vùng đang chọn vẫn hiện riêng một mình
   hide = v; for (const b of ['bHide', 'lHide']) { $(b).querySelector('.l').textContent = v ? 'Hiện vùng' : 'Ẩn vùng'; $(b).querySelector('.s').textContent = v ? 'Hiện' : 'Ẩn'; $(b).classList.toggle('on', v); }
-  if (v) { sel = null; hover = null; if (mode === 'merge') setMode('sel'); }
+  if (v) { sel = sel2 = null; hover = null; if (mode === 'merge' || mode === 'pair') setMode('sel'); }
   ui(); draw(); say(v ? 'Đã ẩn các vùng. Bấm vào một vết để xem app đã khoanh vết đó chưa.' : '', v ? 5000 : 0);
 }
-function setMode(m) { mode = m; if (m !== 'sel' && vw === '3d') setView('img'); if ((m === 'add' || m === 'pen') && sel) { sel = null; ui(); draw(); } // bỏ chọn để ảnh không bị tối và nhãn Rf không che vết đang vẽ
-  $('mAdd').setAttribute('aria-pressed', m === 'add'); $('mPen').setAttribute('aria-pressed', m === 'pen'); $('mMerge').setAttribute('aria-pressed', m === 'merge'); cv.style.cursor = m === 'add' || m === 'pen' ? 'crosshair' : ''; if (drag && (drag.t === 'add' || drag.t === 'pen')) { drag = null; draw(); } if (m === 'merge') say('Bấm vùng thứ hai để gộp.', 0); else if (m === 'add') say('Kéo một hình bầu dục quanh vết.', 0); else if (m === 'pen') say('Giữ và khoanh một vòng quanh vết. Thả ra là vòng tự khép kín.', 0); else say('', 0); }
+function setMode(m) { mode = m; if (m !== 'sel' && m !== 'pair' && vw === '3d') setView('img'); if ((m === 'add' || m === 'pen') && sel) { sel = sel2 = null; ui(); draw(); } // bỏ chọn để ảnh không bị tối và nhãn Rf không che vết đang vẽ
+  $('mAdd').setAttribute('aria-pressed', m === 'add'); $('mPen').setAttribute('aria-pressed', m === 'pen'); $('mMerge').setAttribute('aria-pressed', m === 'merge'); $('mPair').setAttribute('aria-pressed', m === 'pair'); cv.style.cursor = m === 'add' || m === 'pen' ? 'crosshair' : ''; if (drag && (drag.t === 'add' || drag.t === 'pen')) { drag = null; draw(); } if (m === 'merge') say('Bấm vùng thứ hai để gộp.', 0); else if (m === 'pair') say('Bấm vết thứ hai (Rf2) để xem độ lệch Rf.', 0); else if (m === 'add') say('Kéo một hình bầu dục quanh vết.', 0); else if (m === 'pen') say('Giữ và khoanh một vòng quanh vết. Thả ra là vòng tự khép kín.', 0); else say('', 0); }
 
 /* ---------- vẽ ---------- */
 function size() { const r = view.getBoundingClientRect(); W = r.width; H = r.height; dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
@@ -1344,15 +1376,16 @@ const S = (x, y) => [V.x + x * V.z, V.y + y * V.z], I = (x, y) => [(x - V.x) / V
 let rq = 0; const draw = () => { if (!rq && !live) rq = requestAnimationFrame(() => { rq = 0; paint(); loupe(); }); };
 function poly(c, P, f) { c.beginPath(); P.forEach((p, i) => { const q = f(p[0] + .5, p[1] + .5); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath(); }
 function tag(c, t, x, y, o = {}) { const s = o.s || 14; c.font = `600 ${s}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; const w = c.measureText(t).width + s * .8, h = s * 1.5; if (o.right) x -= w; c.fillStyle = o.bg || '#101213'; c.beginPath(); c.roundRect(x, y - h / 2, w, h, 3); c.fill(); c.fillStyle = o.fg || '#fff'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillText(t, x + s * .4, y + s * .06); }
-function outline(c, P, f, on, k = 1, col = '#fff') { poly(c, P, f); c.lineJoin = 'round'; c.strokeStyle = '#000c'; c.lineWidth = (on ? 5.5 : 3.4) * k; c.stroke(); c.strokeStyle = on ? SIG : col; c.lineWidth = (on ? 3 : col === MINE ? 2.2 : 1.4) * k; c.stroke(); }
-function dot(c, x, y, on, k = 1, col = '#fff') { c.beginPath(); c.arc(x, y, (on ? 5 : 3) * k, 0, 7); c.fillStyle = on ? SIG : col; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.2 * k; c.stroke(); }
+function outline(c, P, f, on, k = 1, col = '#fff', hi = SIG) { poly(c, P, f); c.lineJoin = 'round'; c.strokeStyle = '#000c'; c.lineWidth = (on ? 5.5 : 3.4) * k; c.stroke(); c.strokeStyle = on ? hi : col; c.lineWidth = (on ? 3 : col === MINE ? 2.2 : 1.4) * k; c.stroke(); }
+function dot(c, x, y, on, k = 1, col = '#fff', hi = SIG) { c.beginPath(); c.arc(x, y, (on ? 5 : 3) * k, 0, 7); c.fillStyle = on ? hi : col; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.2 * k; c.stroke(); }
 function paint() {
   $('bFit2').hidden = !PHONE.matches || !pic() || !!live || Math.abs(V.z - V.fit) < V.fit * 0.04;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const p = pic(); if (!p) return; if (is3()) { $('bFit2').hidden = !PHONE.matches || (cam.z === 1 && !cam.px && !cam.py); return low() ? paint3(g, W, H, dpr, cur, 12, 16) : paint3(g, W, H, dpr, cur); }
   g.imageSmoothingEnabled = V.z * dpr < 3; g.drawImage(vw === 'bw' && !crop && cur.regs ? bwOf(cur) : p, V.x, V.y, p.width * V.z, p.height * V.z); if (tint && !crop && cur.regs) { g.imageSmoothingEnabled = true; g.drawImage(tint, V.x, V.y, p.width * V.z, p.height * V.z); }
   if (crop) return paintCrop(); const it = cur; if (!it.regs) return;
   const w = it.img.w, s = it.regs.find(r => r.id === sel), PP = shares(it), both = r => [$('all').checked && num(rfOf(it, r)), $('allp').checked && lb(PP.get(r.id))].filter(Boolean).join('  ');
-  if (s && !hide && vw !== 'bw') { g.save(); g.beginPath(); g.rect(V.x, V.y, p.width * V.z, p.height * V.z); s.poly.forEach((q, i) => { const a = S(q[0] + .5, q[1] + .5); i ? g.lineTo(...a) : g.moveTo(...a); }); g.closePath(); g.fillStyle = '#0005'; g.fill('evenodd'); g.restore(); }
+  const P2 = pairOf(), s2 = P2 && P2[1], Z2 = P2 && sep(it, P2[0], s2);
+  if (s && !hide && vw !== 'bw') { g.save(); g.beginPath(); g.rect(V.x, V.y, p.width * V.z, p.height * V.z); s.poly.forEach((q, i) => { const a = S(q[0] + .5, q[1] + .5); i ? g.lineTo(...a) : g.moveTo(...a); }); g.closePath(); if (s2) { s2.poly.forEach((q, i) => { const a = S(q[0] + .5, q[1] + .5); i ? g.lineTo(...a) : g.moveTo(...a); }); g.closePath(); } g.fillStyle = '#0005'; g.fill('evenodd'); g.restore(); }
   for (const [k, t] of [['origin', 'Xuất phát'], ['front', 'Dung môi']]) {
     const a = S(0, it[k].l), b = S(w - 1, it[k].r); g.beginPath(); g.moveTo(a[0] - 8, a[1]); g.lineTo(b[0] + 8, b[1]); g.strokeStyle = '#000a'; g.lineWidth = 4; g.stroke(); g.strokeStyle = SIG; g.lineWidth = 2; g.stroke();
     for (const e of [a, b]) { g.beginPath(); g.arc(e[0] + (e === a ? -8 : 8), e[1], 6, 0, 7); g.fillStyle = SIG; g.fill(); g.strokeStyle = '#101213'; g.lineWidth = 1.5; g.stroke(); }
@@ -1362,14 +1395,18 @@ function paint() {
   const x = Math.max(W < 620 ? 36 : 46, V.x - (W < 620 ? 18 : 22)), yo = S(0, it.origin.l)[1], yf = S(0, it.front.l)[1], Y = v => yo + (yf - yo) * v;
   g.strokeStyle = '#8e979a'; g.fillStyle = '#c9cfd1'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, yo); g.lineTo(x, yf); for (let i = 0; i <= 20; i++) { g.moveTo(x, Y(i / 20)); g.lineTo(x - (i % 2 ? 4 : 8), Y(i / 20)); } g.stroke();
   g.font = '13px Bahnschrift,"Segoe UI",system-ui,sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; const st = yo - yf < 240 ? 2 : 1; for (let i = 0; i <= 10; i += st) g.fillText((i / 10).toFixed(1), x - 12, Y(i / 10));
-  const shown = hide ? (s ? [s] : []) : it.regs;
-  for (const r of shown) { const v = rfOf(it, r); g.fillStyle = r === s ? SIG : tone(r); g.fillRect(x + 1, Y(v) - (r === s ? 1.5 : .75), r === s ? 12 : 7, r === s ? 3 : 1.5); }
-  for (const r of shown) if (r !== s) outline(g, r.poly, S, false, 1, tone(r)); if (s) outline(g, s.poly, S, true);
-  for (const r of shown) { const c = S(r.cx + .5, r.cy + .5); dot(g, c[0], c[1], r === s, 1, tone(r)); }
+  const shown = hide ? [s, s2].filter(Boolean) : it.regs;
+  for (const r of shown) { const v = rfOf(it, r), on = r === s || r === s2; g.fillStyle = r === s ? SIG : r === s2 ? C2 : tone(r); g.fillRect(x + 1, Y(v) - (on ? 1.5 : .75), on ? 12 : 7, on ? 3 : 1.5); }
+  for (const r of shown) if (r !== s && r !== s2) outline(g, r.poly, S, false, 1, tone(r)); if (s2) outline(g, s2.poly, S, true, 1, '#fff', C2); if (s) outline(g, s.poly, S, true);
+  for (const r of shown) { const c = S(r.cx + .5, r.cy + .5); dot(g, c[0], c[1], r === s || r === s2, 1, tone(r), r === s2 ? C2 : SIG); }
   if (s) { const c = S(s.cx + .5, s.cy + .5), yy = Y(rfOf(it, s)); g.setLineDash([5, 4]); g.strokeStyle = SIG; g.lineWidth = 1.5; g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[0], S(0, TLC.yAt(it.origin, s.cx, w))[1]); g.moveTo(x + 13, yy); g.lineTo(c[0] - 6, c[1]); g.stroke(); g.setLineDash([]); }
-  if ($('all').checked || $('allp').checked) for (const r of shown) if (r !== s) { const c = S(r.cx, r.cy); tag(g, both(r), c[0] + 7, c[1], { s: 12, ...(r.hand ? { bg: MINE, fg: '#15181a' } : {}) }); }
-  const h = !hide && !$('all').checked && !$('allp').checked && it.regs.find(r => r.id === hover && r !== s); if (h) { const c = S(h.cx, h.cy); tag(g, `Rf ${num(rfOf(it, h))}  ${lb(PP.get(h.id))}`, c[0] + 10, c[1], { s: 14 }); }
-  if (s) { const c = S(s.x1, s.cy); const t = `Rf ${num(rfOf(it, s))}  ${lb(PP.get(s.id))}`, z = W < 620 ? 17 : 20; g.font = `600 ${z}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; tag(g, t, Math.min(c[0] + 8, W - g.measureText(t).width - z * 0.8 - 6), c[1], { s: z, bg: '#fff', fg: '#15181a' }); }
+  if (s2) { const c = S(s2.cx + .5, s2.cy + .5), yy = Y(rfOf(it, s2)); g.setLineDash([5, 4]); g.strokeStyle = C2; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 13, yy); g.lineTo(c[0] - 6, c[1]); g.stroke(); g.setLineDash([]); }
+  if ($('all').checked || $('allp').checked) for (const r of shown) if (r !== s && r !== s2) { const c = S(r.cx, r.cy); tag(g, both(r), c[0] + 7, c[1], { s: 12, ...(r.hand ? { bg: MINE, fg: '#15181a' } : {}) }); }
+  const h = !hide && !$('all').checked && !$('allp').checked && it.regs.find(r => r.id === hover && r !== s && r !== s2); if (h) { const c = S(h.cx, h.cy); tag(g, `Rf ${num(rfOf(it, h))}  ${lb(PP.get(h.id))}`, c[0] + 10, c[1], { s: 14 }); }
+  if (s2) { const c = S(s2.x1, s2.cy), t = `Rf2 ${num(rfOf(it, s2))}`, z = W < 620 ? 15 : 17; g.font = `600 ${z}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; tag(g, t, Math.min(c[0] + 8, W - g.measureText(t).width - z * 0.8 - 6), c[1], { s: z, bg: C2, fg: '#15181a' }); }
+  if (s) { const c = S(s.x1, s.cy); const t = `${s2 ? 'Rf1' : 'Rf'} ${num(rfOf(it, s))}  ${lb(PP.get(s.id))}`, z = W < 620 ? 17 : 20; g.font = `600 ${z}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; tag(g, t, Math.min(c[0] + 8, W - g.measureText(t).width - z * 0.8 - 6), c[1], { s: z, bg: '#fff', fg: '#15181a' }); }
+  if (Z2) { const y1 = Y(Z2.r1), y2 = Y(Z2.r2), bx = x + 17, col = Z2.ok ? OKC : BADC; g.lineCap = 'round'; g.beginPath(); for (const y of [y1, y2]) { g.moveTo(bx - 4, y); g.lineTo(bx, y); } g.moveTo(bx, y1); g.lineTo(bx, y2); g.strokeStyle = '#000b'; g.lineWidth = 6; g.stroke(); g.strokeStyle = col; g.lineWidth = 3; g.stroke(); g.lineCap = 'butt'; // ngoặc trên thước Rf nối Rf1 với Rf2
+    tag(g, `ΔRf ${Z2.d.toFixed(2)}`, bx + 6, (y1 + y2) / 2, { s: W < 620 ? 12 : 14, bg: col, fg: '#15181a' }); }
   if (drag && drag.t === 'pen') paintPen();
   if (drag && drag.t === 'add') { const a = S(drag.a[0], drag.a[1]), b = S(drag.b[0], drag.b[1]); g.beginPath(); g.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(a[0] - b[0]) / 2, Math.abs(a[1] - b[1]) / 2, 0, 0, 7); g.strokeStyle = SIG; g.lineWidth = 2.5; g.stroke(); }
 }
@@ -1431,7 +1468,7 @@ const under = (a, r) => !a.hand && TLC.overlap(a, r) > 0.5 * Math.min(a.area, r.
 function addDrawn(r) { if (!r) return; const it = cur; push(it); const q = deco(it, { ...r, hand: true, drawn: true }), n = it.regs.length; it.regs = it.regs.filter(a => !under(a, q)); const k = n - it.regs.length; it.regs.push(q); it.edited = true; sel = q.id; setMode('sel'); ui(); say(k ? `Đã thay ${k} vùng tự dò nằm bên dưới. Hoàn tác nếu không muốn.` : 'Kéo vùng vừa vẽ để chỉnh vị trí.', 4000); }
 async function reline(it) {
   if (Math.max(Math.abs(it.origin.l - it.origin.r), Math.abs(it.front.l - it.front.r)) > 0.5) { try { if (!await relevel(it)) return; } catch (e) { console.error(e); say('Không trải lại được. Thử kéo vạch lần nữa.', 5000); return; } if (cur === it) { ui(); draw(); } }
-  if (it.edited) return; const s = it.regs.find(r => r.id === sel); if (!await detect(it)) return; if (cur !== it) return; sel = null; if (s) { const q = it.regs.find(r => TLC.hit(r, s.cx, s.cy)); if (q) sel = q.id; } ui(); draw(); }
+  if (it.edited) return; const s = it.regs.find(r => r.id === sel); if (!await detect(it)) return; if (cur !== it) return; sel = sel2 = null; if (s) { const q = it.regs.find(r => TLC.hit(r, s.cx, s.cy)); if (q) sel = q.id; } ui(); draw(); }
 const up = e => {
   pts.delete(e.pointerId); if (pts.size < 2) pinch = null; const d = drag; drag = null; if (!d || live || e.type === 'pointercancel') return draw();
   if (d.t === 'line') { if (!d.moved) cur.undo.pop(); else { if (d.k === 'origin') cur.okO = true; else cur.okF = true; reline(cur); } ui(); }
@@ -1441,7 +1478,7 @@ const up = e => {
   else if (d.t === 'orb') { if (!d.moved) { const now = performance.now(); if (finger && tap && now - tap.t < 320) { tap = null; return fit(); } tap = { t: now, x: d.x, y: d.y }; let b = null, m = finger ? 44 : 30; for (const [id, u, v] of R3.hit || []) { const k = Math.hypot(u - d.x, v - d.y); if (k < m) { m = k; b = id; } } pick(b); } }
   else if ((d.t === 'pan' || d.t === 'move') && !d.moved && !crop) {
     const [tx, ty] = at(e), now = performance.now(); if (finger && tap && now - tap.t < 320 && Math.hypot(tx - tap.x, ty - tap.y) < 30) { tap = null; if (V.z > V.fit * 1.2) fit(); else zoom(2.6, tx, ty); return; } tap = { t: now, x: tx, y: ty }; // chạm hai lần: phóng to hoặc về vừa khung
-    pick(d.r ? d.r.id : null); if (hide) say(d.r ? '' : 'Chỗ này chưa có vùng. Dùng Thêm vùng hoặc Bút vẽ nếu bị sót.', d.r ? 0 : 3000); }
+    if (e.shiftKey && d.r && sel && d.r.id !== sel && mode === 'sel') { sel2 = d.r.id; ui(); } else pick(d.r ? d.r.id : null); if (hide) say(d.r ? '' : 'Chỗ này chưa có vùng. Dùng Thêm vùng hoặc Bút vẽ nếu bị sót.', d.r ? 0 : 3000); }
   draw();
 };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
@@ -1450,13 +1487,16 @@ cv.addEventListener('wheel', e => { if (live || !pic()) return; e.preventDefault
 /* ---------- nút ---------- */
 $('bOpen').onclick = $('eOpen').onclick = () => $('file').click();
 $('file').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
-const del = () => { if (!cur || !sel || live || crop) return; push(cur); cur.regs = cur.regs.filter(r => r.id !== sel); cur.edited = true; sel = null; setMode('sel'); ui(); draw(); };
-const undo = () => { if (!cur || live || crop || !cur.undo.length) return; Object.assign(cur, cur.undo.pop()); if (!cur.regs.some(r => r.id === sel)) sel = null; $('sens').value = cur.sens; $('thr').value = cur.thr; $('kind').value = cur.kind || 'auto'; ui(); draw(); };
+const del = () => { if (!cur || !sel || live || crop) return; push(cur); cur.regs = cur.regs.filter(r => r.id !== sel); cur.edited = true; sel = sel2 = null; setMode('sel'); ui(); draw(); };
+const undo = () => { if (!cur || live || crop || !cur.undo.length) return; Object.assign(cur, cur.undo.pop()); if (!cur.regs.some(r => r.id === sel)) sel = sel2 = null; $('sens').value = cur.sens; $('thr').value = cur.thr; $('kind').value = cur.kind || 'auto'; ui(); draw(); };
 $('bDel').onclick = del; $('bUndo').onclick = undo;
+const togglePair = () => { if (!cur || !cur.regs || live || crop) return; if (mode === 'pair') return setMode('sel'); if (!sel) return say('Chọn vết thứ nhất (Rf1) trước.', 3000); if (hide) setHide(false); setMode('pair'); };
+$('mPair').onclick = togglePair; $('rPair').onclick = $('pChg').onclick = () => { if (mode !== 'pair') togglePair(); sheet(false); }; $('pX').onclick = () => { sel2 = null; if (mode === 'pair') setMode('sel'); ui(); draw(); };
+$('dT').value = store.get('dT', 0.2); $('dT').onchange = () => { const v = sepT(); $('dT').value = v; store.set('dT', v); ui(); draw(); };
 $('mAdd').onclick = () => setMode(mode === 'add' ? 'sel' : 'add'); $('mPen').onclick = () => setMode(mode === 'pen' ? 'sel' : 'pen'); $('mMerge').onclick = () => setMode(mode === 'merge' ? 'sel' : 'merge');
 $('bHide').onclick = $('lHide').onclick = () => setHide(!hide);
 $('bIn').onclick = () => zoom(1.4); $('bOut').onclick = () => zoom(1 / 1.4); $('bFit').onclick = $('bFit2').onclick = fit;
-$('sens').onchange = async () => { const it = cur; if (!it || !it.regs || live) return; push(it); it.sens = +$('sens').value; if (!await detect(it) || cur !== it) return; sel = null; ui(); draw(); };
+$('sens').onchange = async () => { const it = cur; if (!it || !it.regs || live) return; push(it); it.sens = +$('sens').value; if (!await detect(it) || cur !== it) return; sel = sel2 = null; ui(); draw(); };
 $('all').onchange = () => { store.set('all', $('all').checked); draw(); }; $('allp').onchange = () => { store.set('allp', $('allp').checked); draw(); }; $('useO').onchange = () => { store.set('useO', $('useO').checked); ui(); draw(); };
 const setBasis = v => { basis = v; store.set('basis2', v); for (const b of $('basis').children) b.setAttribute('aria-pressed', b.dataset.v === v); setView(vw); }; for (const b of $('basis').children) b.onclick = () => setBasis(b.dataset.v);
 $('kind').onchange = () => { if (!cur) return; if (cur.regs) push(cur); cur.kind = $('kind').value; cur.bw = null; if (cur.regs) rezone(cur); ui(); draw(); };
@@ -1474,14 +1514,14 @@ $('cAuto').onclick = () => { const p = TLC.plate(pixels(crop.c)); crop.p = p.cor
 $('cRot').onclick = () => { const h = crop.c.height, p = crop.p.map(([x, y]) => [h - 1 - y, x]); crop.c = rot90(crop.c); crop.r++; crop.p = [p[3], p[0], p[1], p[2]]; if (crop.bow) { const b = crop.bow; crop.bow = [b[3], b[0], b[1], b[2]]; } fit(); };
 $('cOk').onclick = async () => {
   const it = cur, c = crop; crop = null; ui(); draw(); say('Đang phân tích…', 0, true); const bak = { ...it }; it.rot = (it.rot + c.r) % 4; it.th = thumb(c.c);
-  try { await rectify(it, c.c, c.p, c.bow); it.regs = null; it.names = []; sel = null; await detect(it); } catch (e) { console.error(e); Object.assign(it, bak); say('Không phân tích được phần vừa cắt.', 6000); ui(); return fit(); }
+  try { await rectify(it, c.c, c.p, c.bow); it.regs = null; it.names = []; sel = sel2 = null; await detect(it); } catch (e) { console.error(e); Object.assign(it, bak); say('Không phân tích được phần vừa cắt.', 6000); ui(); return fit(); }
   say('', 0); film(); if (cur !== it) return; ui(); fit(); note(it);
 };
 addEventListener('keydown', e => {
   if (/INPUT|SELECT/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox') { if (e.key === 'Enter') e.target.blur(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return undo(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key.toLowerCase() === 'h' && !crop && (live || cur)) setHide(!hide); else if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'Escape') { setMode('sel'); if (!crop) pick(null); }
-  else if (!cur || live || crop) return; else if (e.key.toLowerCase() === 'a') $('mAdd').click(); else if (e.key.toLowerCase() === 'b') $('mPen').click(); else if (e.key === 'g' && sel) $('mMerge').click();
+  if (e.key.toLowerCase() === 'h' && !crop && (live || cur)) setHide(!hide); else if (e.key === 'Delete' || e.key === 'Backspace') del(); else if (e.key === 'Escape') { if (mode === 'pair') setMode('sel'); else { setMode('sel'); if (!crop) pick(null); } }
+  else if (!cur || live || crop) return; else if (e.key.toLowerCase() === 'a') $('mAdd').click(); else if (e.key.toLowerCase() === 'b') $('mPen').click(); else if (e.key === 'g' && sel) $('mMerge').click(); else if (e.key.toLowerCase() === 'r' && sel) $('mPair').click();
   else if (/^Arrow/.test(e.key) && e.target.type !== 'range' && cur.regs && cur.regs.length) { // đi giữa các vùng
     e.preventDefault(); const s = cur.regs.find(r => r.id === sel); if (!s) return pick(lanesOf(cur)[0].r[0].id); const L = lanesOf(cur), i = L.findIndex(l => l.r.includes(s)), k = L[i].r.indexOf(s);
     if (e.key === 'ArrowUp') pick(L[i].r[Math.min(k + 1, L[i].r.length - 1)].id); else if (e.key === 'ArrowDown') pick(L[i].r[Math.max(k - 1, 0)].id);
@@ -1512,9 +1552,11 @@ $('xCsv').onclick = async () => {
 $('xCopy').onclick = async () => { const t = table([cur]).rows.map(r => r.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } say('Đã chép bảng của ảnh này. Dán vào Excel.'); };
 $('xPng').onclick = () => {
   if (vw === '3d') { const c = canvasOf(1600, 1200), x = c.getContext('2d'); paint3(x, 1600, 1200, 1, cur, 30, 40, 1.9); draw(); return c.toBlob(b => save(b, `3d-${fname(cur.name)}.png`), 'image/png'); }
-  const PP = shares(cur), it = cur, k = 1.6, c = canvasOf(Math.round(it.img.w * k), Math.round(it.img.h * k)), x = c.getContext('2d'), f = (a, b) => [a * k, b * k]; x.drawImage(vw === 'bw' ? bwOf(it) : it.cv, 0, 0, c.width, c.height);
+  const PP = shares(cur), it = cur, k = 1.6, P2 = pairOf(), Z2 = P2 && sep(it, P2[0], P2[1]), ih = Math.round(it.img.h * k), band = P2 ? 116 : 0, c = canvasOf(Math.round(it.img.w * k), ih + band), x = c.getContext('2d'), f = (a, b) => [a * k, b * k]; x.drawImage(vw === 'bw' ? bwOf(it) : it.cv, 0, 0, c.width, ih);
   for (const n of ['origin', 'front']) { x.beginPath(); x.moveTo(0, it[n].l * k); x.lineTo(c.width, it[n].r * k); x.strokeStyle = '#000a'; x.lineWidth = 5; x.stroke(); x.strokeStyle = SIG; x.lineWidth = 2.5; x.stroke(); }
-  for (const r of it.regs) outline(x, r.poly, f, false, 1.3, tone(r)); for (const r of it.regs) { dot(x, r.cx * k, r.cy * k, false, 1.4, tone(r)); const t = `${num(rfOf(it, r))}  ${lb(PP.get(r.id))}`, right = r.cx * k > c.width - 110; tag(x, t, r.cx * k + (right ? -9 : 9), r.cy * k, { s: 16, right, ...(r.hand ? { bg: MINE, fg: '#15181a' } : {}) }); }
+  for (const r of it.regs) if (!P2 || !P2.includes(r)) outline(x, r.poly, f, false, 1.3, tone(r)); if (P2) { outline(x, P2[1].poly, f, true, 1.3, '#fff', C2); outline(x, P2[0].poly, f, true, 1.3); } for (const r of it.regs) { dot(x, r.cx * k, r.cy * k, false, 1.4, tone(r)); const t = `${num(rfOf(it, r))}  ${lb(PP.get(r.id))}`, right = r.cx * k > c.width - 110; tag(x, t, r.cx * k + (right ? -9 : 9), r.cy * k, { s: 16, right, ...(r.hand ? { bg: MINE, fg: '#15181a' } : {}) }); }
+  if (P2) { const y0 = ih; x.fillStyle = '#101213'; x.fillRect(0, y0, c.width, band); const line = (t, y, s, fc, b) => { let z = s; do x.font = `${b ? 600 : 400} ${z}px Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif`; while (x.measureText(t).width > c.width - 24 && --z > 9); x.fillStyle = fc; x.textAlign = 'left'; x.textBaseline = 'middle'; x.fillText(t, 12, y); };
+    line(`ΔRf ${Z2.d.toFixed(2)} · ${Z2.word}${Z2.near ? ' (sát ngưỡng)' : ''}`, y0 + 28, 28, Z2.ok ? OKC : BADC, true); line(`Rf1 ${num(Z2.r1)} · ${P2[0].lane}, vùng ${P2[0].no}`, y0 + 66, 19, '#ff8a6b'); line(`Rf2 ${num(Z2.r2)} · ${P2[1].lane}, vùng ${P2[1].no}`, y0 + 96, 19, C2); }
   c.toBlob(b => save(b, `rf-${fname(it.name)}.png`), 'image/png');
 };
 
@@ -1525,12 +1567,12 @@ async function startLive(id) {
   try {
     const st = await navigator.mediaDevices.getUserMedia({ audio: false, video: { width: { ideal: 2560 }, height: { ideal: 1440 }, ...(id ? { deviceId: { exact: id } } : { facingMode: 'environment' }) } });
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st; await v.play();
-    crop = null; sel = null; setMode('sel'); live = { v, st, tr: [], rot: store.get('rot', 0), next: 1, seen: 0, box: null, run: true, vw: L => L.rot % 2 ? L.v.videoHeight : L.v.videoWidth };
+    crop = null; sel = sel2 = null; setMode('sel'); live = { v, st, tr: [], rot: store.get('rot', 0), next: 1, seen: 0, box: null, run: true, vw: L => L.rot % 2 ? L.v.videoHeight : L.v.videoWidth };
     const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'), now = st.getVideoTracks()[0].getSettings().deviceId, S = $('dev'); S.hidden = ds.length < 2; S.textContent = ''; ds.forEach((d, i) => { const o = document.createElement('option'); o.value = d.deviceId; o.textContent = d.label || `Camera ${i + 1}`; o.selected = d.deviceId === now; S.append(o); });
     film(); ui(); size(); loop(live); track(live);
   } catch (e) { live = null; ui(); say(e.name === 'NotAllowedError' ? 'Camera đang bị chặn. Cho phép camera cho trang này trong cài đặt trình duyệt rồi thử lại.' : e.name === 'NotFoundError' ? 'Không thấy camera nào đang cắm vào máy.' : 'Không mở được camera. Có thể ứng dụng khác đang dùng nó.', 10000); }
 }
-function stopLive() { if (!live) return; live.run = false; live.st.getTracks().forEach(t => t.stop()); live = null; sel = null; film(); ui(); if (cur) fit(); else paint(); }
+function stopLive() { if (!live) return; live.run = false; live.st.getTracks().forEach(t => t.stop()); live = null; sel = sel2 = null; film(); ui(); if (cur) fit(); else paint(); }
 function frame(L, max) { const v = L.v, w = v.videoWidth, h = v.videoHeight, q = L.rot % 2, s = Math.min(1, max / Math.max(w, h)), a = Math.round(w * s), b = Math.round(h * s), c = canvasOf(q ? b : a, q ? a : b), x = c.getContext('2d', { willReadFrequently: true }); x.translate(c.width / 2, c.height / 2); x.rotate(L.rot * Math.PI / 2); x.drawImage(v, -a / 2, -b / 2, a, b); return c; }
 function corners(L) { // dò 4 góc bản trên ảnh nhỏ, làm mượt khi bản đứng yên
   const c = frame(L, 420), p = TLC.findPlate(pixels(c), true), k = L.vw(L) / c.width, q = p.corners.map(([x, y]) => [x * k, y * k]), o = L.cs; L.found = p.found; if (o && q.every((a, i) => Math.hypot(a[0] - o[i][0], a[1] - o[i][1]) < 0.004 * L.vw(L))) L.cs = q.map((a, i) => [o[i][0] + (a[0] - o[i][0]) * 0.3, o[i][1] + (a[1] - o[i][1]) * 0.3]); else L.cs = q;
@@ -1560,7 +1602,7 @@ async function track(L) {
     for (const [, i, j] of pair) { if (ui_.has(i) || uj.has(j)) continue; ui_.add(i); uj.add(j); const t = L.tr[i], r = regs[j], rf = TLC.rfAt(r.cx, r.cy, O, F, im.w); Object.assign(t, r, { id: t.id, rf: t.rf + (rf - t.rf) * 0.35, u: r.cx / im.w, w: r.cy / im.h, lost: 0, age: t.age + 1 }); }
     L.tr.forEach((t, i) => { if (!ui_.has(i)) t.lost++; }); L.tr = L.tr.filter(t => t.lost < (t.id === sel ? 8 : 3));
     regs.forEach((r, j) => { if (!uj.has(j)) L.tr.push({ ...r, id: L.next++, rf: TLC.rfAt(r.cx, r.cy, O, F, im.w), u: r.cx / im.w, w: r.cy / im.h, lost: 0, age: 0 }); });
-    if (sel && !L.tr.some(t => t.id === sel)) sel = null; if (live === L) readout(L.tr.find(t => t.id === sel));
+    if (sel && !L.tr.some(t => t.id === sel)) sel = sel2 = null; if (live === L) readout(L.tr.find(t => t.id === sel));
   } catch (e) { console.error(e); }
   setTimeout(() => track(L), 30);
 }
@@ -1575,7 +1617,7 @@ size(); ui();
 document.addEventListener('visibilitychange', () => { if (document.hidden && live) stopLive(); }); // rời trang thì nhả camera
 PHONE.addEventListener?.('change', () => { sheet(false); ui(); });
 setBasis(basis);
-if (location.hash === '#debug') window.__tlc = { shares, quantity, setView, get cam() { return cam; }, get vw() { return vw; }, R3, get items() { return items; }, get cur() { return cur; }, get sel() { return sel; }, get live() { return live; }, get V() { return V; }, get crop() { return crop; }, S };
+if (location.hash === '#debug') window.__tlc = { shares, quantity, setView, get cam() { return cam; }, get vw() { return vw; }, R3, get items() { return items; }, get cur() { return cur; }, get sel() { return sel; }, get sel2() { return sel2; }, get live() { return live; }, get V() { return V; }, get crop() { return crop; }, S };
 }
 </script>
 </body>
